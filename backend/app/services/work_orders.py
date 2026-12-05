@@ -47,6 +47,7 @@ from app.schemas.worker import PersonRef
 from app.services import audit
 from app.services.common import check_device_time, next_number
 from app.services.notifications import notify
+from app.services.sync_conflicts import record_conflict
 
 S = WorkOrderStatus
 OPEN = {S.ASSIGNED, S.ACKNOWLEDGED, S.IN_PROGRESS, S.ON_HOLD, S.SUBMITTED_FOR_REVIEW, S.APPROVED, S.REJECTED}
@@ -221,13 +222,15 @@ async def worker_action(
     allowed, result = WORKER_TRANSITIONS[body.action]
     if wo.status not in allowed:
         changed = wo.version != body.base_version
-        raise AppError(
-            409,
-            "CONFLICT" if changed else "INVALID_TRANSITION",
-            f"This work order is {STATUS_TEXT[wo.status]}"
-            + (" (it was changed on the server)" if changed else "")
-            + f"; '{body.action}' is not possible now.",
-        )
+        message = (f"This work order is {STATUS_TEXT[wo.status]}" + (" (it was changed on the server)" if changed else "")
+                   + f"; '{body.action}' is not possible now.")
+        if changed:
+            raise await record_conflict(
+                db, ctx, entity_type="work_order", entity_id=wo.id, entity_number=wo.number, action=body.action,
+                body=body, event_id=body.event_id, base_version=body.base_version, server_version=wo.version,
+                server_status=wo.status.value, device_recorded_at=body.device_recorded_at, message=message,
+            )
+        raise AppError(409, "INVALID_TRANSITION", message)
     if body.action in NOTE_REQUIRED and not body.note:
         raise field_error("note", "Add a note explaining this.")
     if body.action == "start" and wo.safety_instructions and not body.safety_instructions_acknowledged:

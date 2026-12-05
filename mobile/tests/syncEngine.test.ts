@@ -2,7 +2,14 @@ import { apiRequest } from '@/api/client';
 import { ApiError } from '@/api/errors';
 import { saveConfirmedShift, saveConfirmedWorkOrder } from '@/api/operations';
 import { meta, outbox, type OutboxRow } from '@/database/repositories';
-import { __resetSyncForTests, classifyError, syncNow, useSyncState } from '@/services/synchronization/syncEngine';
+import { pruneDevice } from '@/services/housekeeping';
+import {
+  __resetSyncForTests,
+  classifyError,
+  retryDelayMs,
+  syncNow,
+  useSyncState,
+} from '@/services/synchronization/syncEngine';
 import { useSession } from '@/store/session';
 import { networkError } from './helpers';
 
@@ -15,6 +22,7 @@ jest.mock('@/api/operations', () => ({
   saveConfirmedScan: jest.fn(),
 }));
 jest.mock('@/services/photos', () => ({ uploadForm: jest.fn(async () => 'FORM') }));
+jest.mock('@/services/housekeeping', () => ({ pruneDevice: jest.fn(async () => 0) }));
 jest.mock('@/api/queryClient', () => ({ queryClient: { invalidateQueries: jest.fn() } }));
 jest.mock('@/services/connectivity', () => ({ useConnectivity: { subscribe: jest.fn(() => () => undefined) } }));
 jest.mock('@/database/repositories', () => ({
@@ -78,6 +86,14 @@ describe('classifyError', () => {
   });
 });
 
+describe('retryDelayMs', () => {
+  it('waits longer after each consecutive failure, up to 10 minutes', () => {
+    expect([0, 1, 2, 3, 4, 5, 6, 10].map(retryDelayMs)).toEqual([
+      0, 30_000, 60_000, 120_000, 240_000, 480_000, 600_000, 600_000,
+    ]);
+  });
+});
+
 describe('syncNow', () => {
   it('uploads in order, marks each synced only after the server confirms, and records the sync time', async () => {
     ob.sendable.mockResolvedValue([row('a', 'SHIFT_CHECK_IN'), row('b', 'WORK_ORDER_STARTED', 'wo1')]);
@@ -92,6 +108,7 @@ describe('syncNow', () => {
     expect(saveConfirmedShift).toHaveBeenCalledWith('u1', { id: 'a' });
     expect(saveConfirmedWorkOrder).toHaveBeenCalledWith('u1', { id: 'wo1' });
     expect(meta.set).toHaveBeenCalledWith('last_successful_sync_at', expect.any(String));
+    expect(pruneDevice).toHaveBeenCalledWith('u1'); // tidy up only after a complete run
   });
 
   it('stops at the first connectivity failure so later records never overtake earlier ones', async () => {
@@ -105,6 +122,7 @@ describe('syncNow', () => {
     expect(ob.markSynced).not.toHaveBeenCalled();
     expect(ob.markProblem).toHaveBeenCalledWith('a', 'RETRY_REQUIRED', expect.any(String));
     expect(meta.set).not.toHaveBeenCalled();
+    expect(pruneDevice).not.toHaveBeenCalled();
     expect(useSyncState.getState().lastProblem).toBeTruthy();
   });
 

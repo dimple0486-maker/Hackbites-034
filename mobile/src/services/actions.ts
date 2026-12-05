@@ -244,3 +244,17 @@ export async function reportDefect(
   await afterSave();
   return id;
 }
+
+// --- records the server refused --------------------------------------------------------------------
+
+/** Send a refused record again, in its original place in the queue. */
+export async function retryRecord(id: string): Promise<void> {
+  await outbox.retry(id, requireUser());
+  await afterSave();
+}
+
+/** Remove a refused record from the queue at the worker's request. It is kept as history, never sent. */
+export async function dismissRecord(id: string): Promise<void> {
+  await outbox.dismiss(id, requireUser());
+  await queryClient.invalidateQueries({ queryKey: ['local'] });
+}

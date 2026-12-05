@@ -9,6 +9,7 @@
  *  - A record that clashes with a change made on the server meanwhile is marked
  *    CONFLICT_REQUIRES_REVIEW; it is never silently overwritten or dropped.
  */
+import { AppState } from 'react-native';
 import { create } from 'zustand';
 
 import { apiRequest } from '@/api/client';
@@ -30,6 +31,7 @@ import type {
 } from '@/api/types';
 import { meta, outbox, type OutboxRow } from '@/database/repositories';
 import { useConnectivity } from '@/services/connectivity';
+import { pruneDevice } from '@/services/housekeeping';
 import { uploadForm } from '@/services/photos';
 import { useSession } from '@/store/session';
 
@@ -167,6 +169,9 @@ async function run(): Promise<SyncResult> {
     if (result.attempted > 0 && !result.stoppedEarly) {
       await meta.set('last_successful_sync_at', new Date().toISOString());
     }
+    retry.failures = result.stoppedEarly ? retry.failures + 1 : 0;
+    retry.nextAt = Date.now() + (result.stoppedEarly ? retryDelayMs(retry.failures) : 0);
+    if (!result.stoppedEarly) void pruneDevice(userId).catch(() => undefined);
   } finally {
     useSyncState.setState({ running: false, lastRunAt: new Date().toISOString(), lastProblem: problem });
     await queryClient.invalidateQueries({ queryKey: ['local'] });
@@ -177,8 +182,38 @@ async function run(): Promise<SyncResult> {
   return result;
 }
 
-/** Sync whenever the server becomes reachable or the worker signs in. Returns an unsubscribe function. */
+// --- automatic retries while the app is open ---------------------------------------------------
+
+const retry = { failures: 0, nextAt: 0 };
+const TICK_MS = 15_000;
+
+/** Wait before retrying after consecutive failed runs: 30 s, 1, 2, 4, 8 min, then every 10 min. */
+export function retryDelayMs(failures: number): number {
+  if (failures <= 0) return 0;
+  return Math.min(30_000 * 2 ** (failures - 1), 10 * 60_000);
+}
+
+async function tick(): Promise<void> {
+  const { status, userId } = useSession.getState();
+  if (status !== 'signedIn' || !userId || AppState.currentState !== 'active' || Date.now() < retry.nextAt) return;
+  if (useConnectivity.getState().server === 'unreachable' && retry.failures === 0) return; // wait for the monitor
+  if ((await outbox.sendableCount(userId)) > 0) void syncNow();
+}
+
+/**
+ * Sync when the server becomes reachable, when the worker signs in, when the app comes to the
+ * foreground, and every few seconds while records are waiting (backing off after failures).
+ * Android does not let an app sync reliably in the background, so the app must be opened.
+ * Returns an unsubscribe function.
+ */
 export function startSyncTriggers(): () => void {
+  const timer = setInterval(() => void tick().catch(() => undefined), TICK_MS);
+  const appSub = AppState.addEventListener('change', (state) => {
+    if (state === 'active') {
+      retry.nextAt = 0; // the worker is looking: try now
+      void tick().catch(() => undefined);
+    }
+  });
   const offConn = useConnectivity.subscribe((s, prev) => {
     if (s.server === 'reachable' && prev.server !== 'reachable') void syncNow();
   });
@@ -188,6 +223,8 @@ export function startSyncTriggers(): () => void {
     }
   });
   return () => {
+    clearInterval(timer);
+    appSub.remove();
     offConn();
     offSession();
   };
@@ -196,5 +233,7 @@ export function startSyncTriggers(): () => void {
 /** For tests only. */
 export function __resetSyncForTests(): void {
   inFlight = null;
+  retry.failures = 0;
+  retry.nextAt = 0;
   useSyncState.setState({ running: false, lastRunAt: null, lastProblem: null });
 }

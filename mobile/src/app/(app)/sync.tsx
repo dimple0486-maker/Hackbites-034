@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { AppText, Button, Card, EmptyState, InfoRow, Screen, StatusPill } from '@/components';
 import { serverStatusText } from '@/components/ConnectionPill';
+import { NeedsAttention } from '@/components/NeedsAttention';
 import type { SyncStatus } from '@/database/repositories';
 import { useLocalStatus } from '@/hooks/useLocalStatus';
 import { useRecentRecords } from '@/hooks/useOperations';
@@ -19,7 +20,8 @@ const ROWS: { status: SyncStatus; label: string; detail: string }[] = [
   { status: 'RETRY_REQUIRED', label: 'Will retry', detail: 'A temporary problem; the app will try again.' },
   { status: 'FAILED', label: 'Failed', detail: 'The server could not accept these. They are kept.' },
   { status: 'CONFLICT_REQUIRES_REVIEW', label: 'Needs review', detail: 'Changed on the server meanwhile; a supervisor must decide.' },
-  { status: 'SYNCED', label: 'Confirmed by server', detail: 'Received and confirmed.' },
+  { status: 'SYNCED', label: 'Confirmed by server', detail: 'Received and confirmed. Removed from this phone after 30 days.' },
+  { status: 'DISMISSED', label: 'Removed by you', detail: 'Taken out of the queue at your request; not sent.' },
 ];
 
 export default function SyncCentreScreen() {
@@ -67,6 +69,8 @@ export default function SyncCentreScreen() {
         ) : null}
       </Card>
 
+      <NeedsAttention label={(r) => recordLabel(r.event_type, r.payload)} />
+
       <Card title="Records on this device">
         {local.storageError ? (
           <AppText color={colors.danger}>Offline storage could not be opened on this device.</AppText>
@@ -77,15 +81,21 @@ export default function SyncCentreScreen() {
             message="No records have been created on this device. Records you create offline will appear here until the server confirms them."
           />
         ) : (
-          ROWS.map((r, i) => (
-            <InfoRow
-              key={r.status}
-              label={r.label}
-              value={String(local.counts?.[r.status] ?? 0)}
-              detail={r.detail}
-              last={i === ROWS.length - 1}
-            />
-          ))
+          <>
+            {ROWS.map((r, i) => (
+              <InfoRow
+                key={r.status}
+                label={r.label}
+                value={String(local.counts?.[r.status] ?? 0)}
+                detail={r.detail}
+                last={i === ROWS.length - 1}
+              />
+            ))}
+            <AppText variant="caption" muted>
+              While the app is open it retries automatically, waiting longer after each failure. Android does not let it
+              upload reliably while closed, so open the app when you are back in coverage.
+            </AppText>
+          </>
         )}
       </Card>
 

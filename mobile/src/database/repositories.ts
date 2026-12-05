@@ -204,9 +204,58 @@ export const outbox = {
       FAILED: 0,
       RETRY_REQUIRED: 0,
       CONFLICT_REQUIRES_REVIEW: 0,
+      DISMISSED: 0,
     };
     for (const r of rows) counts[r.sync_status] = r.n;
     return counts;
+  },
+
+  async sendableCount(workerId: string): Promise<number> {
+    const db = await getDb();
+    const row = await db.getFirstAsync<{ n: number }>(
+      `SELECT COUNT(*) AS n FROM outbox WHERE worker_id = ? AND sync_status IN (${inList(SENDABLE)})`,
+      workerId,
+    );
+    return row?.n ?? 0;
+  },
+
+  /** The worker asks to send a refused record again (e.g. after their supervisor fixed an assignment). */
+  async retry(id: string, workerId: string): Promise<void> {
+    const db = await getDb();
+    await db.runAsync(
+      `UPDATE outbox SET sync_status = 'PENDING', error_details = NULL
+       WHERE id = ? AND worker_id = ? AND sync_status = 'FAILED'`,
+      id,
+      workerId,
+    );
+  },
+
+  /** The worker removes a refused record from the queue. It stays as history and is never sent. */
+  async dismiss(id: string, workerId: string): Promise<void> {
+    const db = await getDb();
+    await db.runAsync(
+      `UPDATE outbox SET sync_status = 'DISMISSED'
+       WHERE id = ? AND worker_id = ? AND sync_status IN ('FAILED', 'CONFLICT_REQUIRES_REVIEW')`,
+      id,
+      workerId,
+    );
+  },
+
+  /**
+   * Delete records that are finished with: confirmed by the server, or removed by the worker, before
+   * the given time. Never touches anything still waiting, failed or in conflict. Returns the ids of
+   * confirmed photo uploads that were removed, so their files can be freed too.
+   */
+  async prune(workerId: string, before: string): Promise<string[]> {
+    const db = await getDb();
+    const done = `worker_id = ? AND ((sync_status = 'SYNCED' AND server_acknowledged_at < ?)
+                  OR (sync_status = 'DISMISSED' AND created_at < ?))`;
+    const photos = await db.getAllAsync<{ entity_id: string | null; id: string }>(
+      `SELECT id, entity_id FROM outbox WHERE ${done} AND event_type = 'FILE_UPLOADED' AND sync_status = 'SYNCED'`,
+      workerId, before, before,
+    );
+    await db.runAsync(`DELETE FROM outbox WHERE ${done}`, workerId, before, before);
+    return photos.map((p) => p.entity_id ?? p.id);
   },
 };
 

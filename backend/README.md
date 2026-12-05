@@ -85,6 +85,20 @@ data (for example under India's DPDP Act 2023); this README is not legal advice.
 **PostGIS is not required.** Geometry is validated with Shapely and stored as GeoJSON; site maps are
 small enough that spatial checks run in Python.
 
+### Phase 8 — offline conflicts
+
+When a change made offline arrives for a work order or inspection that was changed on the server
+meanwhile, it is **not applied and not dropped**: it is stored in `sync_conflicts` exactly as sent,
+with the version and status the server held, and the worker's supervisor is notified. The phone shows
+it as *Needs review*. Retries of the same change do not create duplicates.
+
+| Area | Endpoints |
+|---|---|
+| Worker | `GET /sync/conflicts`: your kept changes and the decisions on them |
+| Supervision (SUPERVISOR, ORG_ADMIN) | `GET /manage/sync-conflicts?status=OPEN`, `POST /manage/sync-conflicts/{id}/resolve` (`APPLIED`: you carried out the change through the normal actions; `DISCARDED`: no longer wanted; a note is required, the worker is notified) |
+
+Nothing is ever applied automatically. Nobody can resolve a conflict with their own change.
+
 Not built yet: safety (SOS, alerts, evacuation). That arrives in a later phase.
 
 ## Setup (Windows, PowerShell)

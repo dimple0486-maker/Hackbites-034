@@ -59,6 +59,7 @@ from app.services import audit
 from app.services.common import check_device_time, next_number
 from app.services.files import files_for, link_files
 from app.services.notifications import notify
+from app.services.sync_conflicts import record_conflict
 
 S = InspectionStatus
 EDITABLE = {S.ASSIGNED, S.IN_PROGRESS, S.RETURNED}
@@ -326,11 +327,15 @@ async def save_inspection(
     action = "submit" if submit else "save"
     if insp.status not in EDITABLE:
         changed = insp.version != body.base_version
-        raise AppError(
-            409, "CONFLICT" if changed else "INVALID_TRANSITION",
-            f"This inspection is {STATUS_TEXT[insp.status]}"
-            + (" (it was changed on the server)" if changed else "") + f"; it cannot be {action}d now.",
-        )
+        message = (f"This inspection is {STATUS_TEXT[insp.status]}"
+                   + (" (it was changed on the server)" if changed else "") + f"; it cannot be {action}d now.")
+        if changed:
+            raise await record_conflict(
+                db, ctx, entity_type="inspection", entity_id=insp.id, entity_number=insp.number, action=action,
+                body=body, event_id=body.event_id, base_version=body.base_version, server_version=insp.version,
+                server_status=insp.status.value, device_recorded_at=body.device_recorded_at, message=message,
+            )
+        raise AppError(409, "INVALID_TRANSITION", message)
 
     items_list = _items(insp)
     await _apply_responses(db, ctx, insp, {i.key: i for i in items_list}, body.responses, body.device_recorded_at)

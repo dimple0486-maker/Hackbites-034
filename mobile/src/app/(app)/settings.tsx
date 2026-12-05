@@ -134,4 +134,5 @@ const emptyCounts = {
   FAILED: 0,
   RETRY_REQUIRED: 0,
   CONFLICT_REQUIRES_REVIEW: 0,
+  DISMISSED: 0,
 };

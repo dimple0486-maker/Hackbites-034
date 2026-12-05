@@ -78,6 +78,22 @@ Zustand · React Hook Form + Zod · expo-sqlite · expo-secure-store.
   sent or used for routes, labelled experimental, with an uncertainty that grows with every step.
   It has not been field-tested and must not be relied on.
 
+## Phase 8 — offline hardening
+
+- **Automatic retries while the app is open:** on reconnect, when the app comes to the foreground,
+  after each action, and on a timer while records are waiting, backing off after failures (30 s, 1, 2,
+  4, 8 min, then every 10 min). Android does not allow reliable background uploads, so the app says
+  to open it when back in coverage. (A background task is deferred: with rotating refresh tokens, a
+  background refresh racing the open app could sign the worker out. It will be revisited with the
+  Phase 9 foreground service.)
+- **Needs your attention** in the Sync centre: refused records can be sent again or removed from the
+  queue (after a confirmation that says what removing means; removed records stay as history and are
+  never sent). Conflicts show whether the server kept the change and the supervisor's decision.
+- **Storage:** confirmed and removed records are deleted from the phone 30 days later, with their
+  uploaded photos. Records still waiting, failed or in conflict are never deleted automatically.
+- Local database migration 4 adds the *removed by you* status, keeping upload order.
+- Airplane-mode tests to run on a phone: [docs/OFFLINE_TEST_PLAN.md](../docs/OFFLINE_TEST_PLAN.md).
+
 **Not built yet, and stated as such in the app:** safety/SOS. The Safety tab says plainly that SOS is not available. Nothing shows sample data.
 
 ## Prerequisites

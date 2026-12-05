@@ -70,3 +70,6 @@ export type CheckpointScanIn = S['CheckpointScanIn'];
 export type CheckpointScanOut = S['CheckpointScanOut'];
 export type CheckpointScanResult = S['CheckpointScanResult'];
 export type PositionIn = S['PositionIn'];
+
+// Phase 8: offline changes that clashed with server-side changes
+export type SyncConflictOut = S['SyncConflictOut'];

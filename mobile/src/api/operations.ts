@@ -21,6 +21,7 @@ import type {
   ShiftAssignmentOut,
   ShiftOut,
   SiteMapBundle,
+  SyncConflictOut,
   WorkOrderDetailOut,
   WorkOrderOut,
 } from './types';
@@ -62,6 +63,7 @@ export const cacheKeys = {
   defect: (id: string) => `defect.detail.${id}`,
   siteMap: (siteId: string) => `map.site.${siteId}`,
   myScans: 'positions.scans',
+  myConflicts: 'sync.conflicts',
 };
 
 // --- requests ----------------------------------------------------------------------------------
@@ -84,6 +86,7 @@ export const api = {
   defect: (id: string) => apiRequest<DefectDetailOut>(`/defects/${encodeURIComponent(id)}`),
   siteMap: (siteId: string) => apiRequest<SiteMapBundle>(`/sites/${encodeURIComponent(siteId)}/map`),
   myScans: () => apiRequest<CheckpointScanOut[]>('/positions/checkpoint-scans?limit=20'),
+  myConflicts: () => apiRequest<SyncConflictOut[]>('/sync/conflicts?limit=100'),
 };
 
 // --- keeping saved copies consistent after the server confirms a change ---------------------------

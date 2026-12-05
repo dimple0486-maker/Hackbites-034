@@ -29,6 +29,7 @@ export const SYNC_STATUSES = [
   'FAILED',
   'RETRY_REQUIRED',
   'CONFLICT_REQUIRES_REVIEW',
+  'DISMISSED', // the worker chose to remove a refused record from this phone; kept for history, never sent
 ] as const;
 
 const list = (xs: readonly string[]) => xs.map((x) => `'${x}'`).join(', ');
@@ -51,6 +52,9 @@ const V3_EVENT_TYPES = [
   'EVACUATION_ACKNOWLEDGED',
 ];
 const STATUSES_V1 = list(['PENDING', 'UPLOADING', 'SYNCED', 'FAILED', 'RETRY_REQUIRED', 'CONFLICT_REQUIRES_REVIEW']);
+const STATUSES_V4 = list([
+  'PENDING', 'UPLOADING', 'SYNCED', 'FAILED', 'RETRY_REQUIRED', 'CONFLICT_REQUIRES_REVIEW', 'DISMISSED',
+]);
 
 export const MIGRATIONS: string[] = [
   // 1: offline foundation
@@ -172,5 +176,31 @@ export const MIGRATIONS: string[] = [
     data TEXT NOT NULL,                         -- JSON: { [itemKey]: { value, note, file_ids } }
     updated_at TEXT NOT NULL
   );
+  `,
+  // 4: a record the server refused can be removed from the queue by the worker (kept as DISMISSED).
+  `
+  CREATE TABLE outbox_v4 (
+    id TEXT PRIMARY KEY NOT NULL,
+    worker_id TEXT NOT NULL,
+    site_id TEXT,
+    entity_id TEXT,
+    event_type TEXT NOT NULL CHECK (event_type IN (${list(V3_EVENT_TYPES)})),
+    payload TEXT NOT NULL,
+    device_recorded_at TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    sync_status TEXT NOT NULL DEFAULT 'PENDING' CHECK (sync_status IN (${STATUSES_V4})),
+    retry_count INTEGER NOT NULL DEFAULT 0,
+    last_retry_at TEXT,
+    error_details TEXT,
+    server_acknowledged_at TEXT
+  );
+  -- ORDER BY keeps upload order: rowid breaks ties between records saved in the same millisecond.
+  INSERT INTO outbox_v4 SELECT id, worker_id, site_id, entity_id, event_type, payload, device_recorded_at,
+    created_at, sync_status, retry_count, last_retry_at, error_details, server_acknowledged_at FROM outbox
+    ORDER BY created_at, rowid;
+  DROP TABLE outbox;
+  ALTER TABLE outbox_v4 RENAME TO outbox;
+  CREATE INDEX ix_outbox_worker_status ON outbox (worker_id, sync_status);
+  CREATE INDEX ix_outbox_entity ON outbox (entity_id);
   `,
 ];

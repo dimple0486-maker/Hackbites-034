@@ -1456,6 +1456,194 @@
         }
       }
     },
+    "/api/v1/sync/conflicts": {
+      "get": {
+        "tags": [
+          "sync"
+        ],
+        "summary": "My Conflicts",
+        "description": "Your changes that are, or were, waiting for a supervisor's decision.",
+        "operationId": "my_conflicts_api_v1_sync_conflicts_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SyncConflictOut"
+                  },
+                  "title": "Response My Conflicts Api V1 Sync Conflicts Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/manage/sync-conflicts": {
+      "get": {
+        "tags": [
+          "sync",
+          "supervision"
+        ],
+        "summary": "List Conflicts",
+        "description": "Each shows the worker's change exactly as sent and what the server held when it arrived. Look at the\nrecord as it is now, carry out what is still wanted through the normal actions, then resolve.",
+        "operationId": "list_conflicts_api_v1_manage_sync_conflicts_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ConflictStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": "OPEN",
+              "title": "Status"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SyncConflictOut"
+                  },
+                  "title": "Response List Conflicts Api V1 Manage Sync Conflicts Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/manage/sync-conflicts/{conflict_id}/resolve": {
+      "post": {
+        "tags": [
+          "sync",
+          "supervision"
+        ],
+        "summary": "Resolve Conflict",
+        "description": "APPLIED: you carried out the worker's intended change yourself. DISCARDED: it is no longer wanted.\nNothing is applied automatically; the worker is notified of your decision and note.",
+        "operationId": "resolve_conflict_api_v1_manage_sync_conflicts__conflict_id__resolve_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "conflict_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Conflict Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncConflictOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/manage/work-orders": {
       "post": {
         "tags": [
@@ -6134,6 +6322,22 @@
         "type": "object",
         "title": "CheckpointUpdate"
       },
+      "ConflictResolution": {
+        "type": "string",
+        "enum": [
+          "APPLIED",
+          "DISCARDED"
+        ],
+        "title": "ConflictResolution"
+      },
+      "ConflictStatus": {
+        "type": "string",
+        "enum": [
+          "OPEN",
+          "RESOLVED"
+        ],
+        "title": "ConflictStatus"
+      },
       "CurrentShiftOut": {
         "properties": {
           "shift": {
@@ -8234,6 +8438,25 @@
         ],
         "title": "RefreshRequest"
       },
+      "ResolveIn": {
+        "properties": {
+          "resolution": {
+            "$ref": "#/components/schemas/ConflictResolution"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "resolution",
+          "note"
+        ],
+        "title": "ResolveIn"
+      },
       "ResponseIn": {
         "properties": {
           "item_key": {
@@ -9566,6 +9789,149 @@
           "authorised"
         ],
         "title": "SiteZoneOut"
+      },
+      "SyncConflictOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Event Id"
+          },
+          "entity_type": {
+            "type": "string",
+            "title": "Entity Type"
+          },
+          "entity_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Entity Id"
+          },
+          "entity_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Number"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Payload"
+          },
+          "base_version": {
+            "type": "integer",
+            "title": "Base Version"
+          },
+          "server_version": {
+            "type": "integer",
+            "title": "Server Version"
+          },
+          "server_status": {
+            "type": "string",
+            "title": "Server Status"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "device_recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Device Recorded At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ConflictStatus"
+          },
+          "resolution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConflictResolution"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resolution_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolution Note"
+          },
+          "worker": {
+            "type": "string",
+            "title": "Worker"
+          },
+          "resolved_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved By"
+          },
+          "resolved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "event_id",
+          "entity_type",
+          "entity_id",
+          "entity_number",
+          "action",
+          "payload",
+          "base_version",
+          "server_version",
+          "server_status",
+          "message",
+          "device_recorded_at",
+          "created_at",
+          "status",
+          "resolution",
+          "resolution_note",
+          "worker",
+          "resolved_by",
+          "resolved_at"
+        ],
+        "title": "SyncConflictOut"
       },
       "TeamCreate": {
         "properties": {

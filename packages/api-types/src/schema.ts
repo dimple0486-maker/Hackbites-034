@@ -614,6 +614,68 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sync/conflicts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Conflicts
+         * @description Your changes that are, or were, waiting for a supervisor's decision.
+         */
+        get: operations["my_conflicts_api_v1_sync_conflicts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manage/sync-conflicts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Conflicts
+         * @description Each shows the worker's change exactly as sent and what the server held when it arrived. Look at the
+         *     record as it is now, carry out what is still wanted through the normal actions, then resolve.
+         */
+        get: operations["list_conflicts_api_v1_manage_sync_conflicts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manage/sync-conflicts/{conflict_id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resolve Conflict
+         * @description APPLIED: you carried out the worker's intended change yourself. DISCARDED: it is no longer wanted.
+         *     Nothing is applied automatically; the worker is notified of your decision and note.
+         */
+        post: operations["resolve_conflict_api_v1_manage_sync_conflicts__conflict_id__resolve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/manage/work-orders": {
         parameters: {
             query?: never;
@@ -1844,6 +1906,16 @@ export interface components {
             longitude?: number | null;
             status?: components["schemas"]["RecordStatus"] | null;
         };
+        /**
+         * ConflictResolution
+         * @enum {string}
+         */
+        ConflictResolution: "APPLIED" | "DISCARDED";
+        /**
+         * ConflictStatus
+         * @enum {string}
+         */
+        ConflictStatus: "OPEN" | "RESOLVED";
         /** CurrentShiftOut */
         CurrentShiftOut: {
             shift: components["schemas"]["ShiftOut"] | null;
@@ -2565,6 +2637,12 @@ export interface components {
             /** Refresh Token */
             refresh_token: string;
         };
+        /** ResolveIn */
+        ResolveIn: {
+            resolution: components["schemas"]["ConflictResolution"];
+            /** Note */
+            note: string;
+        };
         /** ResponseIn */
         ResponseIn: {
             /** Item Key */
@@ -3043,6 +3121,62 @@ export interface components {
             is_restricted: boolean;
             /** Authorised */
             authorised: boolean;
+        };
+        /** SyncConflictOut */
+        SyncConflictOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Event Id
+             * Format: uuid
+             */
+            event_id: string;
+            /** Entity Type */
+            entity_type: string;
+            /**
+             * Entity Id
+             * Format: uuid
+             */
+            entity_id: string;
+            /** Entity Number */
+            entity_number: string | null;
+            /** Action */
+            action: string;
+            /** Payload */
+            payload: {
+                [key: string]: unknown;
+            };
+            /** Base Version */
+            base_version: number;
+            /** Server Version */
+            server_version: number;
+            /** Server Status */
+            server_status: string;
+            /** Message */
+            message: string;
+            /**
+             * Device Recorded At
+             * Format: date-time
+             */
+            device_recorded_at: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            status: components["schemas"]["ConflictStatus"];
+            resolution: components["schemas"]["ConflictResolution"] | null;
+            /** Resolution Note */
+            resolution_note: string | null;
+            /** Worker */
+            worker: string;
+            /** Resolved By */
+            resolved_by: string | null;
+            /** Resolved At */
+            resolved_at: string | null;
         };
         /** TeamCreate */
         TeamCreate: {
@@ -4431,6 +4565,104 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CheckpointScanOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_conflicts_api_v1_sync_conflicts_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyncConflictOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_conflicts_api_v1_manage_sync_conflicts_get: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["ConflictStatus"] | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyncConflictOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resolve_conflict_api_v1_manage_sync_conflicts__conflict_id__resolve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conflict_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyncConflictOut"];
                 };
             };
             /** @description Validation Error */
