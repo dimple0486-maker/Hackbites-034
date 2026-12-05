@@ -34,14 +34,18 @@ async def _create_org(code: str, name: str) -> None:
     engine = make_engine(get_settings().database_url)
     try:
         async with make_sessionmaker(engine)() as db:
+            if await db.scalar(select(Organisation.id).where(Organisation.code == code)) is not None:
+                sys.exit(f"An organisation with code {code} already exists.")
             org = Organisation(id=uuid.uuid4(), code=code, name=name)
             db.add(org)
+            # The audit row references the organisation, so the organisation must be inserted first.
+            await db.flush()
             audit.record(db, action="ORGANISATION_CREATED", entity_type="organisation", entity_id=org.id,
                          organisation_id=org.id, actor_user_id=None, details={"code": code, "via": "cli"})
             try:
                 await db.commit()
-            except IntegrityError:
-                sys.exit(f"An organisation with code {code} already exists.")
+            except IntegrityError as exc:
+                sys.exit(f"Could not create organisation {code}: {exc.orig}")
             print(f"Created organisation {code} ({name}) id={org.id}")
     finally:
         await engine.dispose()
@@ -54,19 +58,23 @@ async def _create_admin(org_code: str, employee_id: str, full_name: str) -> None
             org = await db.scalar(select(Organisation).where(Organisation.code == org_code))
             if org is None:
                 sys.exit(f"No organisation with code {org_code}.")
+            if await db.scalar(select(User.id).where(User.organisation_id == org.id,
+                                                     User.employee_id == employee_id)) is not None:
+                sys.exit(f"Employee ID {employee_id} already exists in {org_code}.")
             temp = generate_temporary_password()
             user = User(
                 id=uuid.uuid4(), organisation_id=org.id, employee_id=employee_id, full_name=full_name,
                 role=Role.ORG_ADMIN, password_hash=hash_password(temp), must_change_password=True,
             )
             db.add(user)
+            await db.flush()
             audit.record(db, action="WORKER_CREATED", entity_type="user", entity_id=user.id,
                          organisation_id=org.id, actor_user_id=None,
                          details={"employee_id": employee_id, "role": "ORG_ADMIN", "via": "cli"})
             try:
                 await db.commit()
-            except IntegrityError:
-                sys.exit(f"Employee ID {employee_id} already exists in {org_code}.")
+            except IntegrityError as exc:
+                sys.exit(f"Could not create administrator {employee_id}: {exc.orig}")
             print(f"Created administrator {employee_id} in {org_code}.")
             print(f"Temporary password (shown once; must be changed at first sign-in): {temp}")
     finally:

@@ -75,7 +75,8 @@
         }
       ],
       "./plugins/withShiftSafetyService",
-      "./plugins/withReleaseSigning"
+      "./plugins/withReleaseSigning",
+      "./plugins/withWindowsCmake"
     ]
   }
 }
