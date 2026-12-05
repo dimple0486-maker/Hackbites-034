@@ -1,0 +1,16 @@
+# Render Blueprint: NAVI-ADMIN web dashboard (static site built from admin-web/)
+services:
+  - type: web
+    name: navi-admin
+    runtime: static
+    rootDir: admin-web
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+    routes:
+      # Single-page app: send every route (e.g. /overview) to index.html
+      - type: rewrite
+        source: /*
+        destination: /index.html

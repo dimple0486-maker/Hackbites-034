@@ -1,0 +1,89 @@
+:root,
+[data-theme="dark"] {
+  --bg-canvas: #08111A;
+  --bg-blueprint: #060E16;
+  --bg-panel: rgba(14, 26, 38, 0.74);
+  --bg-panel-solid: #0E1A26;
+  --bg-panel-elevated: #142536;
+  --bg-input: rgba(8, 17, 26, 0.65);
+
+  --border-subtle: rgba(56, 225, 245, 0.20);
+  --border-strong: rgba(56, 225, 245, 0.42);
+  --border-muted: rgba(131, 152, 166, 0.22);
+
+  --text-primary: #E6F1F5;
+  --text-secondary: #B8CAD4;
+  --text-muted: #8398A6;
+
+  --accent-cyan: #38E1F5;
+  --accent-cyan-soft: rgba(56, 225, 245, 0.14);
+  --accent-amber: #F2B04A;
+  --accent-amber-soft: rgba(242, 176, 74, 0.16);
+
+  --blueprint-line: #38E1F5;
+  --blueprint-fill: #050C13;
+  --blueprint-chamber-fill: rgba(16, 36, 52, 0.72);
+  --blueprint-grid: rgba(56, 225, 245, 0.06);
+
+  /* Zone colours (floors at 14-18% fill opacity) */
+  --zone-safe: #3FD58B;
+  --zone-medium: #F2B04A;
+  --zone-high: #F2646A;
+  --zone-restricted: #7C8B97;
+
+  /* Status colours: one vivid hue per status, kept apart from the cyan
+     blueprint lines and the amber "selected worker" highlight */
+  --status-working: #3DFF7A;
+  --status-moving: #4DA3FF;
+  --status-standby: #FFE45C;
+  --status-alert: #FF3D5E;
+  --status-signal-lost: #B98AFF;
+  --status-assembled: #FF6BD8;
+
+  --shadow-panel: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --shadow-glow: 0 0 24px rgba(56, 225, 245, 0.16);
+}
+
+[data-theme="light"] {
+  --bg-canvas: #F3F6F9;
+  --bg-blueprint: #E9F2F9;
+  --bg-panel: rgba(255, 255, 255, 0.92);
+  --bg-panel-solid: #FFFFFF;
+  --bg-panel-elevated: #F8FAFC;
+  --bg-input: #F1F5F9;
+
+  --border-subtle: rgba(27, 58, 87, 0.16);
+  --border-strong: rgba(27, 58, 87, 0.34);
+  --border-muted: rgba(27, 58, 87, 0.12);
+
+  --text-primary: #0B1F2A;
+  --text-secondary: #2B4555;
+  --text-muted: #526877;
+
+  --accent-cyan: #037690;
+  --accent-cyan-soft: rgba(3, 118, 144, 0.10);
+  --accent-amber: #C97D0C;
+  --accent-amber-soft: rgba(201, 125, 12, 0.12);
+
+  --blueprint-line: #1B3A57;
+  --blueprint-fill: #DFECF6;
+  --blueprint-chamber-fill: rgba(255, 255, 255, 0.78);
+  --blueprint-grid: rgba(27, 58, 87, 0.07);
+
+  /* Zone colours (slightly deeper on light paper) */
+  --zone-safe: #22A56A;
+  --zone-medium: #E09A1F;
+  --zone-high: #DC4A52;
+  --zone-restricted: #5E6D7A;
+
+  /* Status colours */
+  --status-working: #0E9F4A;
+  --status-moving: #1D63E0;
+  --status-standby: #B07D00;
+  --status-alert: #E0203F;
+  --status-signal-lost: #7B3FE4;
+  --status-assembled: #C2189B;
+
+  --shadow-panel: 0 8px 24px rgba(11, 31, 42, 0.08), 0 1px 3px rgba(11, 31, 42, 0.05);
+  --shadow-glow: 0 4px 16px rgba(27, 58, 87, 0.10);
+}
