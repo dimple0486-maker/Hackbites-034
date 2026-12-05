@@ -12,7 +12,7 @@
  * level, task progress, smart tag), the value is marked unknown instead of invented. Workers without a known
  * position are not drawn in the 3D view.
  */
-import { LEVEL_META } from "@/data/tunnelGraph";
+import { LEVEL_META, TUNNEL_NETWORK, findZoneAtPosition } from "@/data/tunnelGraph";
 import type {
   AlertIncident,
   AlertSeverity,
@@ -80,8 +80,15 @@ interface TokenPair {
   must_change_password: boolean;
 }
 interface Me { id: string; employee_id: string; full_name: string; role: ServerRole }
+interface CheckpointScan {
+  worker: PersonRef;
+  checkpoint_code: string;
+  checkpoint_name: string;
+  device_recorded_at: string;
+}
 interface ContactRow {
   worker: PersonRef;
+  site_id: string;
   site_name: string;
   shift_status: string;
   checked_in_at: string;
@@ -297,6 +304,7 @@ export function isSignedIn(): boolean {
 };
 const UNKNOWN_LEVEL = 0 as unknown as LevelId;
 const UNKNOWN_POSITION: Vec3 = { x: Number.NaN, y: Number.NaN, z: Number.NaN };
+const SCAN_FADE_MS = 30 * 60 * 1000;
 
 export function hasKnownPosition(p: { position: Vec3 }): boolean {
   return Number.isFinite(p.position.x) && Number.isFinite(p.position.z);
@@ -519,6 +527,38 @@ export async function loadSnapshot(): Promise<LiveSnapshot> {
       workingSeconds: Math.max(0, Math.round((now - ms(row.checked_in_at)) / 1000)),
       tagBattery: row.battery_level != null ? Math.round(row.battery_level * 100) : 0,
       lastPing: ms(row.last_heartbeat_at),
+    });
+  }
+  // Position: only from a real checkpoint scan whose code names a junction of this drawing (e.g. "J1-08").
+  // Confidence falls from 100 at the scan to 0 after SCAN_FADE_MS, so an old scan never looks current.
+  const siteIds = [...new Set(contact.map((c) => c.site_id))];
+  const scans = (
+    await Promise.all(
+      siteIds.map((sid) =>
+        api<CheckpointScan[]>(`/manage/checkpoint-scans?site_id=${sid}&latest_per_worker=true&limit=200`).catch(
+          () => [] as CheckpointScan[],
+        ),
+      ),
+    )
+  ).flat();
+  for (const scan of scans) {
+    const w = byEmployee.get(scan.worker.employee_id);
+    const j = TUNNEL_NETWORK.junctionMap[scan.checkpoint_code];
+    if (!w || !j) continue;
+    const at = ms(scan.device_recorded_at);
+    const zone = findZoneAtPosition(j.level, j.x, j.z, TUNNEL_NETWORK.zones);
+    byEmployee.set(w.id, {
+      ...w,
+      level: j.level,
+      position: { x: j.x, y: j.y, z: j.z },
+      zoneId: zone?.id ?? w.zoneId,
+      currentJunctionId: j.id,
+      targetJunctionId: j.id,
+      positionConfidence: Math.max(0, Math.round(100 * (1 - (now - at) / SCAN_FADE_MS))),
+      timeline: [
+        { id: `scan-${at}`, timestamp: at, kind: "zone", summary: `Scanned checkpoint ${scan.checkpoint_code}`, detail: scan.checkpoint_name },
+        ...w.timeline,
+      ],
     });
   }
   for (const id of openSosBy) {

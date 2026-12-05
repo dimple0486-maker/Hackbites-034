@@ -36,6 +36,9 @@ const KIND_LABEL: Record<string, string> = {
 
 type Destination = { value: string; label: string; detail?: string | null; point: [number, number] };
 
+/** Identifies one position reading, so a route is shown only for the position it was worked out from. */
+const fixKey = (f: Fix) => `${f.source}:${f.recordedAt}:${f.longitude}:${f.latitude}`;
+
 export default function NavigateScreen() {
   const router = useRouter();
   const qc = useQueryClient();
@@ -48,7 +51,8 @@ export default function NavigateScreen() {
   const bundle = query.data?.data ?? null;
   const [selected, setSelected] = useState<Selected | null>(null);
   const [destination, setDestination] = useState<string | null>(null);
-  const [route, setRoute] = useState<RouteResult | null>(null);
+  // A route is only valid for the position it was worked out from (see `route` below).
+  const [computed, setComputed] = useState<{ result: RouteResult; fromKey: string } | null>(null);
   const [gpsBusy, setGpsBusy] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [experimental, setExperimental] = useState(false);
@@ -65,6 +69,10 @@ export default function NavigateScreen() {
   const estimate = useStepEstimate(scanFix?.source === 'CHECKPOINT' ? scanFix : null, experimental);
   const fix = estimate.state === 'running' ? estimate.fix : scanFix;
   const fresh = fix && !isStale(fix, now) ? fix : null;
+  // Hide a route (or "No route") worked out from an earlier position, e.g. before a new checkpoint scan.
+  const route = computed && fresh && computed.fromKey === fixKey(fresh) ? computed.result : null;
+  const setRoute = (result: RouteResult | null) =>
+    setComputed(result && fresh ? { result, fromKey: fixKey(fresh) } : null);
 
   const layers = useMemo(() => (bundle ? mapLayers(bundle) : null), [bundle]);
   const forbiddenHere = useMemo(() => {
