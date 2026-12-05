@@ -5,6 +5,7 @@ import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { LEVEL_META, TUNNEL_NETWORK } from "@/data/tunnelGraph";
 import { useAppStore } from "@/store/useAppStore";
+import { hasKnownPosition } from "@/api/navisync";
 import type { LevelId, LevelSelector, Worker, WorkerStatus, ZoneRisk } from "@/types/domain";
 import { Compass, Globe, Layers, LocateFixed } from "lucide-react";
 import { useElementWidth } from "@/utils/useElementWidth";
@@ -88,7 +89,9 @@ const BlueprintScene: React.FC<BlueprintSceneProps> = ({
   const theme = useAppStore((s) => s.theme);
   const isDark = theme === "dark";
   const levelFilter = useAppStore((s) => s.levelFilter);
-  const workers = useAppStore((s) => s.workers);
+  const allWorkers = useAppStore((s) => s.workers);
+  // Only workers with a known position in this drawing are shown as dots (never at an invented spot).
+  const workers = useMemo(() => allWorkers.filter(hasKnownPosition), [allWorkers]);
   const zones = useAppStore((s) => s.zones);
   const selectedWorkerId = useAppStore((s) => s.selectedWorkerId);
   const selectWorker = useAppStore((s) => s.selectWorker);
@@ -178,7 +181,7 @@ const BlueprintScene: React.FC<BlueprintSceneProps> = ({
   }, [selectedWorkerId]);
 
   useEffect(() => {
-    if (activeIncident && activeIncident.state !== "Resolved") {
+    if (activeIncident && activeIncident.state !== "Resolved" && hasKnownPosition(activeIncident)) {
       const p = activeIncident.position;
       flyTargetRef.current = new THREE.Vector3(p.x, p.y, p.z);
       flyCamPosRef.current = new THREE.Vector3(p.x + 26, p.y + 24, p.z + 28);

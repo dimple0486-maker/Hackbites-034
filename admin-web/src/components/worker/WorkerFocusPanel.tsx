@@ -65,12 +65,12 @@ export const WorkerFocusPanel: React.FC<{ onCollapsePanel?: () => void }> = ({
   const worker = workerIdx >= 0 ? workers[workerIdx] : null;
 
   const zone = useMemo(
-    () => zones.find((z) => z.id === worker?.zoneId) ?? zones[0],
+    () => zones.find((z) => z.id === worker?.zoneId),
     [zones, worker?.zoneId]
   );
 
   const nearestExit = useMemo(() => {
-    if (!worker) return null;
+    if (!worker || !worker.currentJunctionId) return null; // position in the tunnels not known
     return findNearestFacility(worker.currentJunctionId, "exit");
   }, [worker?.currentJunctionId]);
 

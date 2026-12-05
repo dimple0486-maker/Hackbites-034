@@ -1,5 +1,14 @@
 import { create } from "zustand";
-import { simulationEngine } from "@/simulation/engine";
+import {
+  advanceIncident,
+  endEvacuations,
+  isSignedIn,
+  loadSnapshot,
+  sendAlert,
+  setSessionExpiredHandler,
+  signOut,
+} from "@/api/navisync";
+import { TUNNEL_NETWORK } from "@/data/tunnelGraph";
 import { soundManager } from "@/utils/sound";
 import type {
   AlertIncident,
@@ -39,6 +48,7 @@ interface SessionUser {
 
 function loadInitialSession(): SessionUser | null {
   if (typeof window === "undefined") return null;
+  if (!isSignedIn()) return null; // no NAVI-SYNC server session in this tab
   try {
     const raw = window.sessionStorage.getItem(AUTH_STORAGE_KEY);
     if (!raw) return null;
@@ -116,7 +126,20 @@ interface AppState {
 const initialTheme = loadInitialTheme();
 applyThemeToDom(initialTheme);
 
-const snap = simulationEngine.getSnapshot();
+// Live data comes from the NAVI-SYNC server (src/api/navisync.ts), polled every few seconds.
+// The zones are the dashboard's own drawing of the tunnels; workers, SOS, alarms and alerts are real.
+const POLL_MS = 5000;
+const snap = {
+  thresholds: { lowBatteryPct: 22, signalTimeoutSec: 45, gasWarningPpm: 25, shiftDurationHours: 8 } as SystemThresholds,
+  workers: [] as Worker[],
+  zones: TUNNEL_NETWORK.zones.map((z) => ({ ...z })) as Zone[],
+  incidents: [] as AlertIncident[],
+  broadcasts: [] as BroadcastMessage[],
+  evacuationActive: false,
+  evacuationAssemblyId: null as "AP-A" | "AP-B" | null,
+  shiftProgressPct: 0,
+};
+let refreshNow: (() => Promise<void>) | null = null;
 
 export const useAppStore = create<AppState>((set, get) => ({
   theme: initialTheme,
@@ -143,6 +166,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     set({ user: session });
   },
   logoutSession: () => {
+    void signOut();
     window.sessionStorage.removeItem(AUTH_STORAGE_KEY);
     set({ user: null, selectedWorkerId: null, activeIncidentId: null, sosModalOpen: false });
   },
@@ -169,11 +193,10 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
   thresholds: snap.thresholds,
   updateThresholds: (next) => {
-    simulationEngine.updateThresholds(next);
-    set({ thresholds: simulationEngine.getSnapshot().thresholds });
+    set({ thresholds: { ...get().thresholds, ...next } });
   },
 
-  isLoaded: true,
+  isLoaded: false,
   workers: snap.workers,
   zones: snap.zones,
   incidents: snap.incidents,
@@ -184,120 +207,124 @@ export const useAppStore = create<AppState>((set, get) => ({
   lastTickAt: Date.now(),
 
   initSimulation: () => {
-    simulationEngine.start();
-    let prevIncidentCount = get().incidents.length;
-    const unsub = simulationEngine.subscribe((ev) => {
-      const latest = simulationEngine.getSnapshot();
-      const newEmergency = latest.incidents.find(
-        (inc, idx) =>
-          idx === 0 &&
-          latest.incidents.length > prevIncidentCount &&
-          inc.severity === "Emergency" &&
-          inc.state === "Raised"
-      );
-      prevIncidentCount = latest.incidents.length;
+    // Name kept for the existing layout; this now polls the real NAVI-SYNC server.
+    let stopped = false;
+    let timer: number | null = null;
+    const seenEmergencies = new Set<string>();
+    setSessionExpiredHandler(() => get().logoutSession());
 
-      if (newEmergency) {
-        soundManager.playEmergencyTone();
+    const tick = async () => {
+      if (stopped || !isSignedIn()) return;
+      try {
+        const live = await loadSnapshot();
+        if (stopped) return;
+        const hours = get().thresholds.shiftDurationHours;
+        const shiftProgressPct = live.earliestCheckInMs
+          ? Math.min(100, Math.max(0, Math.round(((live.serverTimeMs - live.earliestCheckInMs) / 3_600_000 / hours) * 100)))
+          : 0;
+        const newEmergency = live.incidents.find(
+          (inc) => inc.severity === "Emergency" && inc.state === "Raised" && !seenEmergencies.has(inc.id)
+        );
+        live.incidents.forEach((inc) => seenEmergencies.add(inc.id));
         set({
-          workers: ev.workers,
-          zones: latest.zones,
-          incidents: ev.incidents,
-          broadcasts: latest.broadcasts,
-          evacuationActive: ev.evacuationActive,
-          evacuationAssemblyId: latest.evacuationAssemblyId,
-          shiftProgressPct: ev.shiftProgressPct,
-          lastTickAt: ev.timestamp,
-          activeIncidentId: newEmergency.id,
-          sosModalOpen: true,
-          selectedWorkerId: newEmergency.workerId ?? get().selectedWorkerId,
-          surfaceMode: false,
+          isLoaded: true,
+          workers: live.workers,
+          incidents: live.incidents,
+          broadcasts: live.broadcasts,
+          evacuationActive: live.evacuationActive,
+          evacuationAssemblyId: null,
+          shiftProgressPct,
+          lastTickAt: Date.now(),
+          ...(newEmergency
+            ? {
+                activeIncidentId: newEmergency.id,
+                sosModalOpen: true,
+                selectedWorkerId: newEmergency.workerId ?? get().selectedWorkerId,
+                surfaceMode: false,
+              }
+            : {}),
         });
-      } else {
-        set({
-          workers: ev.workers,
-          zones: latest.zones,
-          incidents: ev.incidents,
-          broadcasts: latest.broadcasts,
-          evacuationActive: ev.evacuationActive,
-          evacuationAssemblyId: latest.evacuationAssemblyId,
-          shiftProgressPct: ev.shiftProgressPct,
-          lastTickAt: ev.timestamp,
-        });
+        if (newEmergency) soundManager.playEmergencyTone();
+      } catch (err) {
+        console.warn("NAVI-SYNC server:", err instanceof Error ? err.message : err);
       }
-    });
+    };
+    const loop = async () => {
+      await tick();
+      if (!stopped) timer = window.setTimeout(loop, POLL_MS);
+    };
+    refreshNow = tick;
+    void loop();
     return () => {
-      unsub();
+      stopped = true;
+      refreshNow = null;
+      if (timer !== null) window.clearTimeout(timer);
     };
   },
 
   updateZoneRisk: (zoneId, risk) => {
     if (get().user?.role === "Supervisor") return;
-    simulationEngine.updateZoneRisk(zoneId, risk);
+    // Zones are the dashboard's own drawing; the NAVI-SYNC server has no zone risk to update.
+    set({ zones: get().zones.map((z) => (z.id === zoneId ? { ...z, risk } : z)) });
   },
 
+  // The NAVI-SYNC server cannot direct a worker to an exit, reassign tasks from here or log calls;
+  // these stay local no-ops rather than pretending to reach the worker.
   sendWorkerToExit: (workerId) => {
-    const actor = get().user?.username ?? "Operator";
-    simulationEngine.sendWorkerToExit(workerId, actor);
-    soundManager.playNoticeTone();
+    console.info("Not sent: NAVI-SYNC has no 'send to exit' command for", workerId);
   },
 
   reassignWorkerTask: (workerId, taskName) => {
-    const actor = get().user?.username ?? "Operator";
-    simulationEngine.reassignWorkerTask(workerId, taskName, actor);
-    soundManager.playNoticeTone();
+    console.info("Not sent: reassign work orders in NAVI-SYNC itself", workerId, taskName);
   },
 
   logWorkerComms: (workerId, kind, note) => {
-    simulationEngine.logWorkerComms(workerId, kind, note);
-    soundManager.playNoticeTone();
+    console.info("Not recorded on the server:", workerId, kind, note);
   },
 
+  // The control room cannot raise a worker's SOS; these open the newest open SOS, if there is one.
   triggerSOS: () => {
-    const actor = get().user?.username ?? "Control Room";
-    const inc = simulationEngine.triggerControlRoomSOS(actor);
-    if (inc) {
-      soundManager.playEmergencyTone();
-      set({
-        activeIncidentId: inc.id,
-        sosModalOpen: true,
-        selectedWorkerId: inc.workerId ?? null,
-        surfaceMode: false,
-      });
+    const open = get().incidents.find((i) => i.severity === "Emergency" && i.state !== "Resolved");
+    if (open) {
+      set({ activeIncidentId: open.id, sosModalOpen: true, selectedWorkerId: open.workerId ?? null, surfaceMode: false });
     }
   },
 
   triggerMedicalEmergency: (workerId) => {
-    const targetId = workerId ?? get().selectedWorkerId ?? get().workers[0]?.id;
-    if (!targetId) return;
-    const inc = simulationEngine.triggerWorkerAlert(targetId, "Medical");
-    if (inc) {
-      soundManager.playEmergencyTone();
-      set({
-        activeIncidentId: inc.id,
-        sosModalOpen: true,
-        selectedWorkerId: inc.workerId ?? null,
-        surfaceMode: false,
-      });
+    const open = get().incidents.find(
+      (i) => i.severity === "Emergency" && i.state !== "Resolved" && (!workerId || i.workerId === workerId)
+    );
+    if (open) {
+      set({ activeIncidentId: open.id, sosModalOpen: true, selectedWorkerId: open.workerId ?? null, surfaceMode: false });
     }
   },
 
   advanceIncidentState: (incidentId, nextState, note) => {
-    const actor = get().user?.username ?? "Operator";
-    simulationEngine.advanceIncidentState(incidentId, nextState, actor, note);
-    soundManager.playNoticeTone();
+    advanceIncident(incidentId, nextState, note)
+      .then(() => {
+        soundManager.playNoticeTone();
+        return refreshNow?.();
+      })
+      .catch((err) => window.alert(`Not sent to NAVI-SYNC: ${err instanceof Error ? err.message : err}`));
   },
 
   sendBroadcast: (params) => {
     if (get().user?.role === "Supervisor") return;
-    const senderName = get().user?.username ?? "Control Admin";
-    simulationEngine.sendBroadcast({ ...params, senderName });
-    soundManager.playNoticeTone();
+    sendAlert(params)
+      .then(() => {
+        soundManager.playNoticeTone();
+        return refreshNow?.();
+      })
+      .catch((err) => window.alert(`Alert NOT sent: ${err instanceof Error ? err.message : err}`));
   },
 
   clearEvacuation: () => {
     if (get().user?.role === "Supervisor") return;
-    simulationEngine.clearEvacuation();
-    soundManager.playNoticeTone();
+    endEvacuations("All clear from NAVI-ADMIN")
+      .then(() => {
+        soundManager.playNoticeTone();
+        return refreshNow?.();
+      })
+      .catch((err) => window.alert(`All clear NOT sent: ${err instanceof Error ? err.message : err}`));
   },
 }));

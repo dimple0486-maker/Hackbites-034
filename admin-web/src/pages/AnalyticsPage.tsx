@@ -69,6 +69,8 @@ const WorkerMiniMap: React.FC<{ worker: Worker }> = ({ worker }) => {
     return pts.join(" ");
   }, [worker.trail, worker.position]);
 
+  if (!Number.isFinite(worker.position.x)) return null; // position not known: no trail to draw
+
   return (
     <div className="rounded-xl border border-border bg-[var(--bg-blueprint)] p-2">
       <div className="flex items-center justify-between text-[10px] font-mono text-muted px-1 mb-1">

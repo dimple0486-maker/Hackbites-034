@@ -16,6 +16,7 @@ import {
 import { LoginWireframeCanvas } from "@/components/blueprint/LoginWireframeCanvas";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { useAppStore } from "@/store/useAppStore";
+import { signIn, type SignedIn } from "@/api/navisync";
 import type { UserRole } from "@/types/domain";
 
 type LoginStep = "credentials" | "otp" | "role";
@@ -41,6 +42,8 @@ export const LoginPage: React.FC = () => {
 
   // Role selection
   const [selectedRole, setSelectedRole] = useState<UserRole>("Admin");
+  // Account confirmed by the NAVI-SYNC server (its role decides access, not the selection below)
+  const [account, setAccount] = useState<SignedIn | null>(null);
 
   useEffect(() => {
     if (existingUser) {
@@ -79,12 +82,20 @@ export const LoginPage: React.FC = () => {
     }
 
     setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      setStep("otp");
-      setResendSeconds(30);
-      setStatusNote(`Verification code dispatched to ${username.trim()}`);
-    }, 450);
+    signIn(username, password)
+      .then((acct) => {
+        setAccount(acct);
+        setSelectedRole(acct.role);
+        setPassword("");
+        setLoading(false);
+        setStep("otp");
+        setResendSeconds(30);
+        setStatusNote(`Signed in to NAVI-SYNC as ${acct.displayName}`);
+      })
+      .catch((err) => {
+        setLoading(false);
+        setError(err instanceof Error ? err.message : "Sign-in failed.");
+      });
   };
 
   const handleOtpChange = (index: number, raw: string) => {
@@ -150,9 +161,13 @@ export const LoginPage: React.FC = () => {
   };
 
   const handleEnterControlRoom = () => {
+    if (!account) {
+      setStep("credentials");
+      return;
+    }
     setLoading(true);
     setTimeout(() => {
-      loginSession(username.trim(), selectedRole);
+      loginSession(account.displayName, account.role);
       navigate("/overview", { replace: true });
     }, 280);
   };
