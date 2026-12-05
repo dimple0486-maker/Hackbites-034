@@ -1,0 +1,42 @@
+{
+  "expo": {
+    "name": "NAVI-SYNC Worker",
+    "slug": "navi-sync-worker",
+    "version": "0.1.0",
+    "scheme": "navisync",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0E1428",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.navisync.worker"
+    },
+    "android": {
+      "package": "com.navisync.worker",
+      "versionCode": 1,
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "backgroundColor": "#0E1428",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-sqlite",
+      "expo-system-ui",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0E1428",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160
+        }
+      ]
+    ]
+  }
+}

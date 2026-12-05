@@ -34,3 +34,7 @@ backend/storage/
 # OS / editor
 .DS_Store
 Thumbs.db
+
+# Expo generated
+mobile/expo-env.d.ts
+.env*.local
