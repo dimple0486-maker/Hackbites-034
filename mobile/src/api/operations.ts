@@ -27,9 +27,13 @@ import type {
   SafetyConsole,
   ShiftOut,
   SiteMapBundle,
+  SiteOut,
   SyncConflictOut,
+  WorkerAdminOut,
   WorkOrderDetailOut,
   WorkOrderOut,
+  WorkerCreate,
+  WorkerCredentialsOut,
 } from './types';
 
 export type Cached<T> = { data: T; fetchedAt: string; fromCache: boolean };
@@ -117,6 +121,15 @@ export const api = {
     apiRequest<AlarmOut>(`/manage/health-alarms/${encodeURIComponent(id)}/acknowledge`, {
       method: 'POST',
       body: { note },
+    }),
+  // Administrators
+  adminSites: () => apiRequest<SiteOut[]>('/admin/sites'),
+  createWorker: (body: WorkerCreate) =>
+    apiRequest<WorkerCredentialsOut>('/admin/workers', { method: 'POST', body }),
+  setWorkerSites: (id: string, siteIds: string[], primarySiteId: string | null) =>
+    apiRequest<WorkerAdminOut>(`/admin/workers/${encodeURIComponent(id)}/sites`, {
+      method: 'PUT',
+      body: { site_ids: siteIds, primary_site_id: primarySiteId },
     }),
 };
 

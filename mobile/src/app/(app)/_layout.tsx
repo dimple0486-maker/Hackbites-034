@@ -31,6 +31,7 @@ export default function SignedInLayout() {
         <Stack.Screen name="defect/[id]" options={{ title: 'Defect report' }} />
         <Stack.Screen name="scan" options={{ title: 'Scan checkpoint' }} />
         <Stack.Screen name="safety-console" options={{ title: 'Safety console' }} />
+        <Stack.Screen name="add-worker" options={{ title: 'Add a person' }} />
       </Stack>
       {/* SOS, alarms and evacuation alerts are shown above every screen. */}
       <SafetyWatch />

@@ -93,3 +93,9 @@ export type SafetyConsole = S['SafetyConsole'];
 export type HeartbeatIn = S['HeartbeatIn'];
 export type HeartbeatOut = S['HeartbeatOut'];
 export type NetworkKind = S['NetworkKind'];
+
+// Administrators: adding workers
+export type WorkerCreate = S['WorkerCreate'];
+export type WorkerAdminOut = S['WorkerAdminOut'];
+export type WorkerCredentialsOut = S['WorkerCredentialsOut'];
+export type SiteOut = S['SiteOut'];

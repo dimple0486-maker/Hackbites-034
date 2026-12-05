@@ -109,6 +109,13 @@ export default function HomeScreen() {
         {openCount > 0 ? <Button label="See all my tasks" variant="ghost" onPress={() => router.push('/tasks')} /> : null}
       </Card>
 
+      {profile?.role === 'ORG_ADMIN' ? (
+        <Card title="People">
+          <AppText muted>Add a worker, supervisor or safety officer to your organisation.</AppText>
+          <Button label="Add a person" variant="secondary" onPress={() => router.push('/add-worker')} />
+        </Card>
+      ) : null}
+
       <Card title="Device and connection">
         <InfoRow label="Network" value={networkLabel(conn.networkConnected, conn.networkType)} />
         <InfoRow
