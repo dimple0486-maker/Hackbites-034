@@ -19,3 +19,7 @@ and offers to call or text the site's emergency line. Responders see SOS and ala
 is open, because push notifications are not built yet.
 
 Start with [docs/PHASE1_ARCHITECTURE_PLAN.md](docs/PHASE1_ARCHITECTURE_PLAN.md) and [backend/README.md](backend/README.md).
+
+Phase 10 (in progress): deployment guide [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) and the acceptance record
+[docs/ACCEPTANCE_RUN.md](docs/ACCEPTANCE_RUN.md). The server side of the 28 acceptance tests has been run;
+the on-phone run and the release APK/AAB build have not been done yet.

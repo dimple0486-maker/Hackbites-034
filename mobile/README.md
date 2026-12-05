@@ -168,6 +168,13 @@ npx expo-doctor
 `src/api/types.ts` re-exports types generated from the backend's OpenAPI schema
 (`packages/api-types`). After changing the backend, run `npm run api-types`.
 
+## Release build (APK / AAB)
+
+See [docs/DEPLOYMENT.md](../docs/DEPLOYMENT.md) section 4. Release signing comes from
+`plugins/withReleaseSigning.js`, which reads the keystore settings from `~/.gradle/gradle.properties`
+(never from the project) and stops a release build if they are missing instead of signing with the
+debug key.
+
 ## Before a production release
 
 - Replace the default Expo icon and splash images in `assets/`.
