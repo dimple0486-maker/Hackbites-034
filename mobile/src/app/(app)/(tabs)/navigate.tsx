@@ -1,8 +1,20 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { MapPinOff, QrCode, Satellite } from 'lucide-react-native';
-import { useEffect, useMemo, useState } from 'react';
-import { Alert, StyleSheet, Switch, View } from 'react-native';
+import {
+  ArrowUp,
+  ArrowUpLeft,
+  ArrowUpRight,
+  CornerUpLeft,
+  CornerUpRight,
+  Flag,
+  MapPinOff,
+  Navigation,
+  QrCode,
+  Satellite,
+  Undo2,
+} from 'lucide-react-native';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Alert, StyleSheet, Switch, Vibration, View } from 'react-native';
 
 import { messageFor } from '@/api/errors';
 import { AppText, Banner, Button, Card, EmptyState, InfoRow, Screen, StatusPill } from '@/components';
@@ -11,20 +23,28 @@ import { ChoiceChips } from '@/components/ChoiceChips';
 import { SavedCopyNote } from '@/components/SavedCopyNote';
 import { SiteMapView, type Selected } from '@/components/SiteMapView';
 import {
+  compassWord,
   confidenceOf,
+  distanceM,
   findRoute,
   isStale,
+  landmarksAlong,
+  LANDMARK_NEAR_M,
   pointInGeometry,
   ROUTE_FAILURE,
+  routeSteps,
   type Fix,
+  type Landmark,
   type RouteResult,
+  type RouteStep,
+  type Turn,
 } from '@/domain/geo';
 import { useCurrentShift } from '@/hooks/useOperations';
 import { mapLayers, useMyScans, useSiteMap, useUnsentScans } from '@/hooks/useSiteMap';
 import { useStepEstimate } from '@/hooks/useStepEstimate';
 import { useWorkerProfile } from '@/hooks/useWorkerProfile';
 import { giveLocationConsent, hasLocationConsent, readGps, restoreLastFix, useCurrentFix } from '@/services/positioning';
-import { colors, space, type Tone } from '@/theme';
+import { colors, radius, space, type Tone } from '@/theme';
 import { formatDateTime, formatRelative } from '@/utils/format';
 
 const SOURCE_LABEL: Record<Fix['source'], string> = { GPS: 'GPS', CHECKPOINT: 'Checkpoint', PDR: 'Step estimate (experimental)' };
@@ -39,6 +59,50 @@ type Destination = { value: string; label: string; detail?: string | null; point
 /** Identifies one position reading, so a route is shown only for the position it was worked out from. */
 const fixKey = (f: Fix) => `${f.source}:${f.recordedAt}:${f.longitude}:${f.latitude}`;
 
+const TURN_TEXT: Record<Turn, string> = {
+  SLIGHT_LEFT: 'Bear left',
+  LEFT: 'Turn left',
+  SHARP_LEFT: 'Turn sharp left',
+  SLIGHT_RIGHT: 'Bear right',
+  RIGHT: 'Turn right',
+  SHARP_RIGHT: 'Turn sharp right',
+  U_TURN: 'Turn around',
+};
+/** Used only to give a rough walking time; it is an assumption, not a measurement. */
+const WALK_M_PER_S = 1;
+/** Counted as arrived when the position is this close to the destination (or within its own accuracy). */
+const ARRIVED_M = 10;
+
+const roundM = (m: number) => (m < 10 ? Math.max(1, Math.round(m)) : Math.round(m / 5) * 5);
+
+function stepIcon(s: RouteStep, size: number, color: string): ReactNode {
+  if (s.kind === 'DEPART') return <ArrowUp color={color} size={size} />;
+  if (s.kind === 'ARRIVE') return <Flag color={color} size={size} />;
+  const icons: Record<Turn, ReactNode> = {
+    SLIGHT_LEFT: <ArrowUpLeft color={color} size={size} />,
+    LEFT: <CornerUpLeft color={color} size={size} />,
+    SHARP_LEFT: <CornerUpLeft color={color} size={size} />,
+    SLIGHT_RIGHT: <ArrowUpRight color={color} size={size} />,
+    RIGHT: <CornerUpRight color={color} size={size} />,
+    SHARP_RIGHT: <CornerUpRight color={color} size={size} />,
+    U_TURN: <Undo2 color={color} size={size} />,
+  };
+  return icons[s.turn];
+}
+
+function stepText(s: RouteStep, destinationLabel: string): string {
+  if (s.kind === 'DEPART') return `Head ${compassWord(s.headingDeg)} for ${roundM(s.distanceM)} m`;
+  if (s.kind === 'ARRIVE') return `Arrive at ${destinationLabel}`;
+  return `${TURN_TEXT[s.turn]}${s.landmark ? ` at ${s.landmark}` : ''}, then go ${roundM(s.distanceM)} m`;
+}
+
+/** The instruction itself, without the distance that follows it (for the big banner). */
+function stepAction(s: RouteStep, destinationLabel: string): string {
+  if (s.kind === 'DEPART') return `Head ${compassWord(s.headingDeg)}`;
+  if (s.kind === 'ARRIVE') return `Arrive at ${destinationLabel}`;
+  return `${TURN_TEXT[s.turn]}${s.landmark ? ` at ${s.landmark}` : ''}`;
+}
+
 export default function NavigateScreen() {
   const router = useRouter();
   const qc = useQueryClient();
@@ -52,7 +116,8 @@ export default function NavigateScreen() {
   const [selected, setSelected] = useState<Selected | null>(null);
   const [destination, setDestination] = useState<string | null>(null);
   // A route is only valid for the position it was worked out from (see `route` below).
-  const [computed, setComputed] = useState<{ result: RouteResult; fromKey: string } | null>(null);
+  const [computed, setComputed] = useState<{ result: RouteResult; fromKey: string; dest: string } | null>(null);
+  const [navigating, setNavigating] = useState(false);
   const [gpsBusy, setGpsBusy] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [experimental, setExperimental] = useState(false);
@@ -70,9 +135,10 @@ export default function NavigateScreen() {
   const fix = estimate.state === 'running' ? estimate.fix : scanFix;
   const fresh = fix && !isStale(fix, now) ? fix : null;
   // Hide a route (or "No route") worked out from an earlier position, e.g. before a new checkpoint scan.
-  const route = computed && fresh && computed.fromKey === fixKey(fresh) ? computed.result : null;
+  const previewRoute =
+    computed && fresh && computed.fromKey === fixKey(fresh) && computed.dest === destination ? computed.result : null;
   const setRoute = (result: RouteResult | null) =>
-    setComputed(result && fresh ? { result, fromKey: fixKey(fresh) } : null);
+    setComputed(result && fresh && destination ? { result, fromKey: fixKey(fresh), dest: destination } : null);
 
   const layers = useMemo(() => (bundle ? mapLayers(bundle) : null), [bundle]);
   const forbiddenHere = useMemo(() => {
@@ -137,8 +203,8 @@ export default function NavigateScreen() {
   };
 
   const routeReady = !!fresh && fresh.source !== 'PDR';
+  const dest = destinations.find((d) => d.value === destination) ?? null;
   const showRoute = () => {
-    const dest = destinations.find((d) => d.value === destination);
     if (!dest || !layers?.graph || !fresh || !routeReady) return;
     setRoute(
       findRoute(layers.graph, [fresh.longitude, fresh.latitude], dest.point, {
@@ -147,6 +213,51 @@ export default function NavigateScreen() {
       }),
     );
   };
+
+  // While navigating, the route is worked out again from every new position (e.g. each checkpoint
+  // scan), like a satnav recalculating. Positions underground only change when a checkpoint is scanned.
+  const freshKey = fresh ? fixKey(fresh) : null;
+  const navRoute = useMemo(
+    () =>
+      navigating && fresh && fresh.source !== 'PDR' && dest && layers?.graph
+        ? findRoute(layers.graph, [fresh.longitude, fresh.latitude], dest.point, {
+            blockedRefs: layers.blocked,
+            forbiddenZones: layers.forbidden,
+          })
+        : null,
+    [navigating, fresh, dest, layers],
+  );
+  const route = navigating ? navRoute : previewRoute;
+
+  const checkpointMarks: Landmark[] = useMemo(
+    () => (bundle?.checkpoints ?? []).map((c) => ({ point: [c.longitude, c.latitude], label: c.code })),
+    [bundle],
+  );
+  const okRoute = route?.ok ? route : null;
+  const steps = useMemo(() => (okRoute ? routeSteps(okRoute.coordinates, checkpointMarks) : []), [okRoute, checkpointMarks]);
+  const arrived =
+    !!fresh && !!dest && distanceM([fresh.longitude, fresh.latitude], dest.point) <= Math.max(ARRIVED_M, fresh.accuracyM);
+  const nextScan = okRoute
+    ? (landmarksAlong(okRoute.coordinates, checkpointMarks).find((l) => l.fromStartM > LANDMARK_NEAR_M) ?? null)
+    : null;
+
+  // A short buzz when directions change after a new position, and a longer one on arrival.
+  const lastBuzz = useRef<string | null>(null);
+  useEffect(() => {
+    if (!navigating) return;
+    const key = arrived ? `arrived:${destination}` : okRoute && freshKey ? `route:${freshKey}` : null;
+    if (key && lastBuzz.current !== null && key !== lastBuzz.current) Vibration.vibrate(arrived ? [0, 300, 150, 300] : 150);
+    if (key) lastBuzz.current = key;
+  }, [navigating, arrived, okRoute, freshKey, destination]);
+
+  const startNavigation = () => {
+    lastBuzz.current = null;
+    setNavigating(true);
+  };
+  const follow =
+    navigating && fresh && okRoute && steps[0]?.kind === 'DEPART' && !arrived
+      ? { center: [fresh.longitude, fresh.latitude] as [number, number], bearingDeg: steps[0].headingDeg }
+      : null;
 
   return (
     <Screen onRefresh={onRefresh} refreshing={refreshing}>
@@ -174,6 +285,7 @@ export default function NavigateScreen() {
         />
       ) : null}
 
+      {navigating ? null : (
       <Card title="Your position">
         {fix ? (
           <>
@@ -215,6 +327,7 @@ export default function NavigateScreen() {
           />
         </View>
       </Card>
+      )}
 
       {!activeSite ? (
         <AppText muted>You are not assigned to any site, so there is no site map to show.</AppText>
@@ -232,7 +345,28 @@ export default function NavigateScreen() {
           <SavedCopyNote fromCache={query.data.fromCache} fetchedAt={query.data.fetchedAt} />
           {bundle?.map ? (
             <>
-              <SiteMapView bundle={bundle} fix={fresh} route={route?.ok ? route.coordinates : null} onSelect={setSelected} />
+              {navigating && dest ? (
+                <NavigationPanel
+                  steps={steps}
+                  route={route}
+                  destinationLabel={dest.label}
+                  fix={fix}
+                  fresh={fresh}
+                  arrived={arrived}
+                  nextScan={nextScan?.label ?? null}
+                  now={now}
+                  onScan={() => router.push('/scan')}
+                  onEnd={() => setNavigating(false)}
+                />
+              ) : null}
+              <SiteMapView
+                bundle={bundle}
+                fix={fresh}
+                route={route?.ok ? route.coordinates : null}
+                onSelect={setSelected}
+                follow={follow}
+                tall={navigating}
+              />
               {selected ? (
                 <Card>
                   <AppText variant="bodyStrong">{selected.name ?? KIND_LABEL[selected.kind] ?? selected.kind}</AppText>
@@ -289,14 +423,37 @@ export default function NavigateScreen() {
                       Routes start from a checkpoint scan or GPS position that is not out of date.
                     </AppText>
                   ) : null}
-                  <Button label="Show route" onPress={showRoute} disabled={!destination || !routeReady} />
+                  {navigating ? (
+                    <Button label="End navigation" variant="secondary" onPress={() => setNavigating(false)} />
+                  ) : (
+                    <View style={styles.buttons}>
+                      <Button
+                        label="Start navigation"
+                        icon={<Navigation color={colors.onPrimary} size={20} />}
+                        onPress={startNavigation}
+                        disabled={!destination || !routeReady}
+                      />
+                      <Button label="Show route" variant="secondary" onPress={showRoute} disabled={!destination || !routeReady} />
+                    </View>
+                  )}
                   {route ? (
                     route.ok ? (
-                      <AppText>
-                        About {Math.round(route.lengthM)} m along {route.pathRefs.length} mapped path(s). Avoids blocked paths and
-                        restricted zones you are not authorised for, as known when this site data was downloaded (
-                        {formatRelative(query.data.fetchedAt, now)}).
-                      </AppText>
+                      <>
+                        <AppText>
+                          About {Math.round(route.lengthM)} m along {route.pathRefs.length} mapped path(s), roughly{' '}
+                          {Math.max(1, Math.round(route.lengthM / WALK_M_PER_S / 60))} min at a steady walk. Avoids blocked paths
+                          and restricted zones you are not authorised for, as known when this site data was downloaded (
+                          {formatRelative(query.data.fetchedAt, now)}).
+                        </AppText>
+                        <View style={styles.stepList} accessibilityLabel="Directions">
+                          {steps.map((s, i) => (
+                            <View key={i} style={styles.stepRow}>
+                              {stepIcon(s, 22, colors.textMuted)}
+                              <AppText style={styles.flex}>{stepText(s, dest?.label ?? 'the destination')}</AppText>
+                            </View>
+                          ))}
+                        </View>
+                      </>
                     ) : (
                       <Banner tone="warning" icon="warning" title="No route" message={ROUTE_FAILURE[route.reason]} />
                     )
@@ -378,7 +535,98 @@ function RecentScans({ now }: { now: number }) {
   );
 }
 
+function NavigationPanel(p: {
+  steps: RouteStep[];
+  route: RouteResult | null;
+  destinationLabel: string;
+  fix: Fix | null;
+  fresh: Fix | null;
+  arrived: boolean;
+  nextScan: string | null;
+  now: number;
+  onScan: () => void;
+  onEnd: () => void;
+}) {
+  const next = p.steps.find((s) => s.kind !== 'DEPART') ?? null;
+  const depart = p.steps[0]?.kind === 'DEPART' ? p.steps[0] : null;
+  const after = next ? p.steps[p.steps.indexOf(next) + 1] : undefined;
+  const total = p.route?.ok ? p.route.lengthM : null;
+  return (
+    <View style={styles.nav} accessibilityLiveRegion="polite">
+      {p.arrived ? (
+        <View style={styles.navMain}>
+          <Flag color={colors.onPrimary} size={40} />
+          <View style={styles.flex}>
+            <AppText variant="heading" color={colors.onPrimary}>
+              You have arrived
+            </AppText>
+            <AppText color={colors.onPrimary}>{p.destinationLabel}</AppText>
+          </View>
+        </View>
+      ) : !p.fresh ? (
+        <AppText variant="bodyStrong" color={colors.onPrimary}>
+          {p.fix ? 'Your position is out of date.' : 'No position yet.'} Scan the nearest checkpoint to get directions.
+        </AppText>
+      ) : p.route && !p.route.ok ? (
+        <AppText variant="bodyStrong" color={colors.onPrimary}>
+          No route: {ROUTE_FAILURE[p.route.reason]}
+        </AppText>
+      ) : next ? (
+        <>
+          <View style={styles.navMain}>
+            {stepIcon(next, 44, colors.onPrimary)}
+            <View style={styles.flex}>
+              <AppText variant="heading" color={colors.onPrimary}>
+                In {roundM(next.fromStartM)} m
+              </AppText>
+              <AppText variant="bodyStrong" color={colors.onPrimary}>
+                {stepAction(next, p.destinationLabel)}
+              </AppText>
+            </View>
+          </View>
+          {depart ? (
+            <AppText color={colors.onPrimary}>
+              Now: head {compassWord(depart.headingDeg)} (up on the map).
+              {after ? ` Then: ${stepAction(after, p.destinationLabel).toLowerCase()}.` : ''}
+            </AppText>
+          ) : null}
+          {total != null ? (
+            <AppText variant="caption" color={colors.onPrimary}>
+              {roundM(total)} m to go · roughly {Math.max(1, Math.round(total / WALK_M_PER_S / 60))} min at a steady walk
+            </AppText>
+          ) : null}
+        </>
+      ) : (
+        <AppText color={colors.onPrimary}>Working out the route…</AppText>
+      )}
+      {!p.arrived ? (
+        <AppText variant="caption" color={colors.onPrimary}>
+          {p.nextScan
+            ? `There is no GPS underground: scan ${p.nextScan} when you reach it and the directions update.`
+            : 'There is no GPS underground: scan a checkpoint on the way and the directions update.'}
+          {p.fix && p.fresh ? ` Position from ${p.fix.label ?? SOURCE_LABEL[p.fix.source]}, ${formatRelative(p.fix.recordedAt, p.now)}.` : ''}
+        </AppText>
+      ) : null}
+      <View style={styles.navButtons}>
+        {!p.arrived ? (
+          <View style={styles.flex}>
+            <Button label="Scan checkpoint" variant="secondary" icon={<QrCode color={colors.text} size={20} />} onPress={p.onScan} />
+          </View>
+        ) : null}
+        <View style={styles.flex}>
+          <Button label={p.arrived ? 'Finish' : 'End'} variant="secondary" onPress={p.onEnd} />
+        </View>
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  nav: { backgroundColor: colors.primary, borderRadius: radius.lg, padding: space.md, gap: space.sm },
+  navMain: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  navButtons: { flexDirection: 'row', gap: space.sm },
+  stepList: { gap: space.sm, marginTop: space.xs },
+  stepRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   buttons: { gap: space.sm, marginTop: space.sm },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   flex: { flex: 1 },

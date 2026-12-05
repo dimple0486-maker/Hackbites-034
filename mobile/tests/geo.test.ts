@@ -4,12 +4,14 @@ import {
   confidenceOf,
   distanceM,
   findRoute,
+  landmarksAlong,
   isStale,
   offsetM,
   parseCheckpointCode,
   pdrStep,
   pdrUncertaintyM,
   pointInGeometry,
+  routeSteps,
   type Fix,
   type RouteGraph,
 } from '@/domain/geo';
@@ -75,6 +77,43 @@ describe('routes', () => {
     expect(findRoute(graph(), at(0, 0), at(200, 80), none)).toEqual({ ok: false, reason: 'NO_END' });
     const g = { nodes: [...graph().nodes, at(500, 500)], edges: graph().edges };
     expect(findRoute(g, at(0, 0), at(500, 500), none)).toEqual({ ok: false, reason: 'DISCONNECTED' });
+  });
+});
+
+describe('turn-by-turn directions', () => {
+  // An L-shaped route: 100 m north, a right turn, 50 m east, then a slight bend that is not a turn.
+  const a = O;
+  const b = offsetM(O, 0, 100);
+  const c = offsetM(O, 50, 100);
+  const d = offsetM(O, 100, 108); // about 9 degrees off east: followed without an instruction
+
+  it('heads off, names real turns after a nearby landmark, and arrives', () => {
+    const steps = routeSteps([a, b, c, d], [{ point: offsetM(b, 2, 0), label: 'J1-12' }]);
+    expect(steps.map((s) => s.kind)).toEqual(['DEPART', 'TURN', 'ARRIVE']);
+    const [dep, turn, arr] = steps as [Extract<(typeof steps)[0], { kind: 'DEPART' }>, Extract<(typeof steps)[0], { kind: 'TURN' }>, Extract<(typeof steps)[0], { kind: 'ARRIVE' }>];
+    expect(Math.round(dep.headingDeg)).toBe(0);
+    expect(Math.round(dep.distanceM)).toBe(100);
+    expect(turn.turn).toBe('RIGHT');
+    expect(turn.landmark).toBe('J1-12');
+    expect(Math.round(turn.distanceM)).toBe(Math.round(distanceM(b, c) + distanceM(c, d)));
+    expect(Math.round(arr.fromStartM)).toBe(Math.round(distanceM(a, b) + distanceM(b, c) + distanceM(c, d)));
+  });
+
+  it('turns left the other way and leaves a turn unnamed when no landmark is near', () => {
+    const steps = routeSteps([a, b, offsetM(O, -50, 100)]);
+    const turn = steps[1]!;
+    expect(turn.kind === 'TURN' && turn.turn).toBe('LEFT');
+    expect(turn.kind === 'TURN' && turn.landmark).toBeNull();
+  });
+
+  it('lists landmarks on the route in the order they are passed', () => {
+    const along = landmarksAlong([a, b, c], [
+      { point: c, label: 'last' },
+      { point: offsetM(O, 200, 0), label: 'off the route' },
+      { point: b, label: 'middle' },
+    ]);
+    expect(along.map((l) => l.label)).toEqual(['middle', 'last']);
+    expect(Math.round(along[0]!.fromStartM)).toBe(100);
   });
 });
 

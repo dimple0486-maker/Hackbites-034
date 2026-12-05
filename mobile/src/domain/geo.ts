@@ -227,6 +227,100 @@ export const ROUTE_FAILURE: Record<Exclude<RouteResult, { ok: true }>['reason'],
   DISCONNECTED: 'The published paths do not connect your position to this destination.',
 };
 
+// --- turn-by-turn directions -------------------------------------------------------------------
+
+/** Compass bearing from a to b in degrees (0 = north, 90 = east). */
+export function bearingDeg(a: [number, number], b: [number, number]): number {
+  const [lon1, lat1, lon2, lat2] = [rad(a[0]), rad(a[1]), rad(b[0]), rad(b[1])];
+  const y = Math.sin(lon2 - lon1) * Math.cos(lat2);
+  const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(lon2 - lon1);
+  return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+}
+
+const COMPASS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'] as const;
+export const compassWord = (deg: number) => COMPASS[Math.round((((deg % 360) + 360) % 360) / 45) % 8]!;
+
+export type Turn = 'SLIGHT_LEFT' | 'LEFT' | 'SHARP_LEFT' | 'SLIGHT_RIGHT' | 'RIGHT' | 'SHARP_RIGHT' | 'U_TURN';
+export type RouteStep =
+  | { kind: 'DEPART'; headingDeg: number; distanceM: number }
+  | { kind: 'TURN'; turn: Turn; at: [number, number]; landmark: string | null; distanceM: number; fromStartM: number }
+  | { kind: 'ARRIVE'; at: [number, number]; fromStartM: number };
+export type Landmark = { point: [number, number]; label: string };
+
+/** Bends smaller than this are followed without an instruction (paths are drawn with gentle curves). */
+export const TURN_THRESHOLD_DEG = 30;
+/** A landmark (e.g. a checkpoint) names a turn when it is this close to the turn. */
+export const LANDMARK_NEAR_M = 8;
+
+function turnOf(delta: number): Turn {
+  const a = Math.abs(delta);
+  const side = delta < 0 ? 'LEFT' : 'RIGHT';
+  if (a >= 160) return 'U_TURN';
+  if (a < 55) return `SLIGHT_${side}`;
+  if (a < 125) return side;
+  return `SHARP_${side}`;
+}
+
+const nearestLandmark = (p: [number, number], landmarks: Landmark[]) => {
+  let best: Landmark | null = null;
+  let bestD = LANDMARK_NEAR_M;
+  for (const l of landmarks) {
+    const d = distanceM(p, l.point);
+    if (d <= bestD) {
+      best = l;
+      bestD = d;
+    }
+  }
+  return best?.label ?? null;
+};
+
+/**
+ * Turn-by-turn steps along a route's coordinates: where to head, each real turn (named after a nearby
+ * landmark when there is one) with the distance to walk after it, and the arrival. Distances come from
+ * the published drawing only.
+ */
+export function routeSteps(coords: [number, number][], landmarks: Landmark[] = []): RouteStep[] {
+  const pts = coords.filter((p, i) => i === 0 || distanceM(p, coords[i - 1]!) > 0.01);
+  if (pts.length < 2) return pts.length ? [{ kind: 'ARRIVE', at: pts[0]!, fromStartM: 0 }] : [];
+  const steps: RouteStep[] = [];
+  let fromStart = 0;
+  let legStart = 0; // index into steps of the step whose distance is being accumulated
+  steps.push({ kind: 'DEPART', headingDeg: bearingDeg(pts[0]!, pts[1]!), distanceM: 0 });
+  for (let i = 0; i < pts.length - 1; i++) {
+    const seg = distanceM(pts[i]!, pts[i + 1]!);
+    if (i > 0) {
+      let delta = bearingDeg(pts[i]!, pts[i + 1]!) - bearingDeg(pts[i - 1]!, pts[i]!);
+      delta = ((delta + 540) % 360) - 180;
+      if (Math.abs(delta) >= TURN_THRESHOLD_DEG) {
+        steps.push({ kind: 'TURN', turn: turnOf(delta), at: pts[i]!, landmark: nearestLandmark(pts[i]!, landmarks), distanceM: 0, fromStartM: fromStart });
+        legStart = steps.length - 1;
+      }
+    }
+    const s = steps[legStart]!;
+    if (s.kind !== 'ARRIVE') s.distanceM += seg;
+    fromStart += seg;
+  }
+  steps.push({ kind: 'ARRIVE', at: pts[pts.length - 1]!, fromStartM: fromStart });
+  return steps;
+}
+
+/** Landmarks lying on the route (within LANDMARK_NEAR_M of a route point), in the order they are passed. */
+export function landmarksAlong(coords: [number, number][], landmarks: Landmark[]): (Landmark & { fromStartM: number })[] {
+  const found: (Landmark & { fromStartM: number })[] = [];
+  const seen = new Set<string>();
+  let fromStart = 0;
+  coords.forEach((p, i) => {
+    if (i > 0) fromStart += distanceM(coords[i - 1]!, p);
+    for (const l of landmarks) {
+      if (!seen.has(l.label) && distanceM(p, l.point) <= LANDMARK_NEAR_M) {
+        seen.add(l.label);
+        found.push({ ...l, fromStartM: fromStart });
+      }
+    }
+  });
+  return found;
+}
+
 // --- checkpoint codes --------------------------------------------------------------------------
 
 export type ParsedCheckpointCode = { checkpointId: string; token: string };
