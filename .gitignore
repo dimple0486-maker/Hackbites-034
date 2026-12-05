@@ -1,0 +1,36 @@
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Node / Expo
+node_modules/
+.expo/
+dist/
+web-build/
+*.tsbuildinfo
+
+# Native build output (Expo prebuild)
+mobile/android/
+mobile/ios/
+*.apk
+*.aab
+*.keystore
+!debug.keystore
+
+# Local data
+backend/storage/
+.devdb/
+
+# OS / editor
+.DS_Store
+Thumbs.db
