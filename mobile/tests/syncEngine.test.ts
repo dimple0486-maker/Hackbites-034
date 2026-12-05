@@ -20,6 +20,7 @@ jest.mock('@/api/operations', () => ({
   saveConfirmedInspection: jest.fn(),
   saveConfirmedDefect: jest.fn(),
   saveConfirmedScan: jest.fn(),
+  saveConfirmedEmergency: jest.fn(),
 }));
 jest.mock('@/services/photos', () => ({ uploadForm: jest.fn(async () => 'FORM') }));
 jest.mock('@/services/housekeeping', () => ({ pruneDevice: jest.fn(async () => 0) }));
@@ -170,8 +171,33 @@ describe('syncNow', () => {
     expect(ob.markSynced).toHaveBeenCalledWith('s1');
   });
 
+  it('sends an SOS and keeps the server copy', async () => {
+    const { saveConfirmedEmergency } = jest.requireMock('@/api/operations') as { saveConfirmedEmergency: jest.Mock };
+    ob.sendable.mockResolvedValue([row('sos1', 'SOS_TRIGGERED', 'sos1'), row('c1', 'SOS_CANCELLED', 'sos1')]);
+    req.mockResolvedValue({ id: 'sos1', status: 'OPEN' });
+    await syncNow();
+    expect(req.mock.calls.map((c) => c[0])).toEqual(['/emergencies/sos', '/emergencies/sos1/cancel']);
+    expect(saveConfirmedEmergency).toHaveBeenCalledTimes(2);
+    expect(ob.markSynced).toHaveBeenCalledWith('sos1');
+  });
+
+  it('keeps an SOS waiting (never marked sent) when the server cannot be reached', async () => {
+    ob.sendable.mockResolvedValue([row('sos1', 'SOS_TRIGGERED', 'sos1')]);
+    req.mockRejectedValue(networkError());
+    await syncNow();
+    expect(ob.markSynced).not.toHaveBeenCalled();
+    expect(ob.markProblem).toHaveBeenCalledWith('sos1', 'RETRY_REQUIRED', expect.any(String));
+  });
+
+  it('routes alert answers to their alert', async () => {
+    ob.sendable.mockResolvedValue([row('r1', 'ALERT_RESPONDED', 'alert9')]);
+    req.mockResolvedValue({});
+    await syncNow();
+    expect(req).toHaveBeenCalledWith('/safety/alerts/alert9/responses', expect.objectContaining({ method: 'POST' }));
+  });
+
   it('does not upload records it cannot route', async () => {
-    ob.sendable.mockResolvedValue([row('a', 'SOS_TRIGGERED')]);
+    ob.sendable.mockResolvedValue([row('a', 'POSITION_UPDATED')]);
     await syncNow();
     expect(req).not.toHaveBeenCalled();
     expect(ob.markProblem).toHaveBeenCalledWith('a', 'FAILED', expect.stringContaining('cannot upload'));

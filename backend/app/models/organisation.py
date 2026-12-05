@@ -35,6 +35,9 @@ class Site(UUIDPk, Timestamps, Base):
     code: Mapped[str] = mapped_column(String(32))
     name: Mapped[str] = mapped_column(String(200))
     timezone: Mapped[str] = mapped_column(String(64))  # IANA name, e.g. "Asia/Kolkata"
+    # The site's own emergency line (control room, gate house). The app offers to call or text it when
+    # the server cannot be reached; it is shown exactly as the administrator entered it.
+    emergency_phone: Mapped[str | None] = mapped_column(String(32))
     status: Mapped[RecordStatus] = _status_col()
 
     zones: Mapped[list["Zone"]] = relationship(back_populates="site", order_by="Zone.code")

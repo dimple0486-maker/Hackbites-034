@@ -83,9 +83,9 @@ Zustand · React Hook Form + Zod · expo-sqlite · expo-secure-store.
 - **Automatic retries while the app is open:** on reconnect, when the app comes to the foreground,
   after each action, and on a timer while records are waiting, backing off after failures (30 s, 1, 2,
   4, 8 min, then every 10 min). Android does not allow reliable background uploads, so the app says
-  to open it when back in coverage. (A background task is deferred: with rotating refresh tokens, a
-  background refresh racing the open app could sign the worker out. It will be revisited with the
-  Phase 9 foreground service.)
+  to open it when back in coverage. (Phase 9 adds the shift safety service, which keeps uploads and
+  checks running in the background during a shift, in the same JavaScript runtime as the app, so it
+  cannot race the app's token refresh.)
 - **Needs your attention** in the Sync centre: refused records can be sent again or removed from the
   queue (after a confirmation that says what removing means; removed records stay as history and are
   never sent). Conflicts show whether the server kept the change and the supervisor's decision.
@@ -94,7 +94,38 @@ Zustand · React Hook Form + Zod · expo-sqlite · expo-secure-store.
 - Local database migration 4 adds the *removed by you* status, keeping upload order.
 - Airplane-mode tests to run on a phone: [docs/OFFLINE_TEST_PLAN.md](../docs/OFFLINE_TEST_PLAN.md).
 
-**Not built yet, and stated as such in the app:** safety/SOS. The Safety tab says plainly that SOS is not available. Nothing shows sample data.
+## Phase 9 — safety
+
+The app is **not a certified safety system**; the Safety tab says so first.
+
+- **SOS** (Safety tab): choose what is happening (Trapped first) if there is time, the number of
+  people, an optional note, then **hold the SOS button for 2 seconds**. It is saved on the phone at
+  once, sent before any other record, and retried every 15 seconds until the server confirms it. The
+  screen says exactly where it stands: *Saved on this phone. NOT delivered yet* → *Delivered, no
+  reply yet* → *Received by …* with the responder's message. Until a responder replies it offers
+  **Call** and **Text SOS** to the site's emergency phone (set by the administrator). Updates and
+  withdrawal (with a reason) are queued the same way. Its position is the last checkpoint scan or GPS
+  reading, with its age; nothing is guessed.
+- **Alerts and evacuation:** active alerts for the worker's sites; evacuation alerts ask *I am safe* /
+  *I need help*. An unanswered evacuation or critical alert is shown above every screen.
+- **5-minute safety check:** while on shift the phone sends a heartbeat every 5 minutes (battery,
+  charging, network, records waiting); the server alarms supervisors if it stops. The phone also
+  checks itself every minute and **vibrates and shows an alarm** when it has not reached the server
+  for 10 minutes, the battery is low and not charging, or an SOS is still waiting. It can only check
+  the phone; radios, power and equipment report to the server themselves.
+- **Shift safety service (Android):** from check-in to check-out a foreground service (permanent
+  notification "NAVI-SYNC: on shift") keeps the checks and uploads running in the background. Type
+  `specialUse` (Android 15 stops `dataSync` services after 6 h a day). Some phones' battery savers can
+  still stop it; the Safety tab says when it is not running. Not available in Expo Go or on iOS.
+  It uses `react-native-background-actions`, which React Native Directory lists as untested on the New
+  Architecture: **test it on your phones before relying on it** (see the Phase 9 tests in
+  [docs/OFFLINE_TEST_PLAN.md](../docs/OFFLINE_TEST_PLAN.md)).
+- **Safety console** (supervisors, safety officers, administrators): open SOS, alarms and alerts,
+  refreshed every 15 s while open; reply to and close SOS, acknowledge alarms. New SOS and alarms
+  vibrate and appear above any screen **only while the app is open** (no push yet).
+- Local database migration 5 adds SOS updates, withdrawals and alert answers to the outbox.
+
+Nothing shows sample data.
 
 ## Prerequisites
 

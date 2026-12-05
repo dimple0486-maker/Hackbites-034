@@ -35,6 +35,7 @@ def settings(tmp_path_factory) -> Settings:
         login_lockout_minutes=15,
         file_storage_dir=str(tmp_path_factory.mktemp("files")),  # uploads from tests never touch real storage
         max_upload_bytes=100 * 1024,
+        monitor_interval_s=0,  # tests run the checks directly with a chosen "now"
     )
 
 

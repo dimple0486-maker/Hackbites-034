@@ -8,6 +8,8 @@
  *  - A record the server refuses is kept, marked FAILED with the server's own explanation.
  *  - A record that clashes with a change made on the server meanwhile is marked
  *    CONFLICT_REQUIRES_REVIEW; it is never silently overwritten or dropped.
+ *  - SOS and answers to safety alerts are sent before anything else, and retried every 15 seconds
+ *    (no back-off) until the server has them.
  */
 import { AppState } from 'react-native';
 import { create } from 'zustand';
@@ -16,6 +18,7 @@ import { apiRequest } from '@/api/client';
 import { ApiError, CONNECTIVITY_MESSAGE } from '@/api/errors';
 import {
   saveConfirmedDefect,
+  saveConfirmedEmergency,
   saveConfirmedInspection,
   saveConfirmedScan,
   saveConfirmedShift,
@@ -25,6 +28,7 @@ import { queryClient } from '@/api/queryClient';
 import type {
   CheckpointScanResult,
   DefectResult,
+  EmergencyOut,
   InspectionResult,
   ShiftEventResult,
   WorkOrderActionResult,
@@ -108,6 +112,21 @@ async function send(row: OutboxRow, userId: string): Promise<void> {
     case 'CHECKPOINT_SCANNED': {
       const res = await post<CheckpointScanResult>('/positions/checkpoints');
       await saveConfirmedScan(userId, res.scan);
+      return;
+    }
+    case 'SOS_TRIGGERED':
+    case 'SOS_UPDATED':
+    case 'SOS_CANCELLED': {
+      const path =
+        row.event_type === 'SOS_TRIGGERED'
+          ? '/emergencies/sos'
+          : `/emergencies/${needEntity(row)}/${row.event_type === 'SOS_UPDATED' ? 'updates' : 'cancel'}`;
+      const res = await apiRequest<EmergencyOut>(path, { method: 'POST', body, timeoutMs: 15_000 });
+      await saveConfirmedEmergency(userId, res);
+      return;
+    }
+    case 'ALERT_RESPONDED': {
+      await post(`/safety/alerts/${needEntity(row)}/responses`);
       return;
     }
     default:
@@ -195,7 +214,13 @@ export function retryDelayMs(failures: number): number {
 
 async function tick(): Promise<void> {
   const { status, userId } = useSession.getState();
-  if (status !== 'signedIn' || !userId || AppState.currentState !== 'active' || Date.now() < retry.nextAt) return;
+  if (status !== 'signedIn' || !userId || AppState.currentState !== 'active') return;
+  // An unsent SOS is tried on every tick, whatever happened before.
+  if ((await outbox.urgentCount(userId)) > 0) {
+    void syncNow();
+    return;
+  }
+  if (Date.now() < retry.nextAt) return;
   if (useConnectivity.getState().server === 'unreachable' && retry.failures === 0) return; // wait for the monitor
   if ((await outbox.sendableCount(userId)) > 0) void syncNow();
 }
@@ -203,8 +228,8 @@ async function tick(): Promise<void> {
 /**
  * Sync when the server becomes reachable, when the worker signs in, when the app comes to the
  * foreground, and every few seconds while records are waiting (backing off after failures).
- * Android does not let an app sync reliably in the background, so the app must be opened.
- * Returns an unsubscribe function.
+ * While the worker is on shift, the shift safety service (services/shiftService.ts) also keeps sync
+ * running with the app in the background. Returns an unsubscribe function.
  */
 export function startSyncTriggers(): () => void {
   const timer = setInterval(() => void tick().catch(() => undefined), TICK_MS);

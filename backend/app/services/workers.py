@@ -36,7 +36,8 @@ def assigned_sites(user: User) -> list[AssignedSite]:
     rows = [a for a in user.site_assignments if a.site.status == "ACTIVE"]
     rows.sort(key=lambda a: (not a.is_primary, a.site.code))
     return [
-        AssignedSite(id=a.site.id, code=a.site.code, name=a.site.name, timezone=a.site.timezone, is_primary=a.is_primary)
+        AssignedSite(id=a.site.id, code=a.site.code, name=a.site.name, timezone=a.site.timezone, is_primary=a.is_primary,
+                     emergency_phone=a.site.emergency_phone)
         for a in rows
     ]
 

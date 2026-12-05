@@ -9,16 +9,22 @@ import { groupOf, type WorkOrderGroup } from '@/domain/workOrders';
 import { apiRequest } from './client';
 import { ApiError } from './errors';
 import type {
+  AlarmOut,
+  AlertOut,
   CheckpointScanOut,
   ChecklistTemplateOut,
   CurrentShiftOut,
   DefectDetailOut,
   DefectOptions,
   DefectOut,
+  EmergencyOut,
+  HeartbeatIn,
+  HeartbeatOut,
   InspectionDetailOut,
   InspectionOut,
   NotificationPage,
   ShiftAssignmentOut,
+  SafetyConsole,
   ShiftOut,
   SiteMapBundle,
   SyncConflictOut,
@@ -64,6 +70,9 @@ export const cacheKeys = {
   siteMap: (siteId: string) => `map.site.${siteId}`,
   myScans: 'positions.scans',
   myConflicts: 'sync.conflicts',
+  myEmergencies: 'safety.sos.mine',
+  myAlerts: 'safety.alerts',
+  console: 'safety.console',
 };
 
 // --- requests ----------------------------------------------------------------------------------
@@ -87,6 +96,28 @@ export const api = {
   siteMap: (siteId: string) => apiRequest<SiteMapBundle>(`/sites/${encodeURIComponent(siteId)}/map`),
   myScans: () => apiRequest<CheckpointScanOut[]>('/positions/checkpoint-scans?limit=20'),
   myConflicts: () => apiRequest<SyncConflictOut[]>('/sync/conflicts?limit=100'),
+  // Safety
+  myEmergencies: () => apiRequest<EmergencyOut[]>('/emergencies/mine?limit=20'),
+  myAlerts: () => apiRequest<AlertOut[]>('/safety/alerts'),
+  heartbeat: (body: HeartbeatIn) =>
+    apiRequest<HeartbeatOut>('/safety/heartbeat', { method: 'POST', body, timeoutMs: 15_000 }),
+  // Responders (supervisors, safety officers, administrators)
+  safetyConsole: () => apiRequest<SafetyConsole>('/manage/safety-console', { timeoutMs: 15_000 }),
+  respondToEmergency: (id: string, message: string) =>
+    apiRequest<EmergencyOut>(`/manage/emergencies/${encodeURIComponent(id)}/respond`, {
+      method: 'POST',
+      body: { message },
+    }),
+  resolveEmergency: (id: string, note: string) =>
+    apiRequest<EmergencyOut>(`/manage/emergencies/${encodeURIComponent(id)}/resolve`, {
+      method: 'POST',
+      body: { note },
+    }),
+  acknowledgeAlarm: (id: string, note: string) =>
+    apiRequest<AlarmOut>(`/manage/health-alarms/${encodeURIComponent(id)}/acknowledge`, {
+      method: 'POST',
+      body: { note },
+    }),
 };
 
 // --- keeping saved copies consistent after the server confirms a change ---------------------------
@@ -146,4 +177,11 @@ export async function saveConfirmedScan(userId: string, scan: CheckpointScanOut)
   const saved = await apiCache.get<CheckpointScanOut[]>(userId, cacheKeys.myScans);
   const rest = (saved?.data ?? []).filter((s) => s.id !== scan.id);
   await apiCache.set(userId, cacheKeys.myScans, [scan, ...rest].slice(0, 20), saved?.fetchedAt ?? new Date().toISOString());
+}
+
+/** Keep the server's copy of an SOS the phone just delivered, so its state shows even if it goes offline now. */
+export async function saveConfirmedEmergency(userId: string, e: EmergencyOut): Promise<void> {
+  const saved = await apiCache.get<EmergencyOut[]>(userId, cacheKeys.myEmergencies);
+  const rest = (saved?.data ?? []).filter((x) => x.id !== e.id);
+  await apiCache.set(userId, cacheKeys.myEmergencies, [e, ...rest].slice(0, 20), saved?.fetchedAt ?? new Date().toISOString());
 }

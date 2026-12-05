@@ -73,3 +73,23 @@ export type PositionIn = S['PositionIn'];
 
 // Phase 8: offline changes that clashed with server-side changes
 export type SyncConflictOut = S['SyncConflictOut'];
+
+// Phase 9: safety
+export type EmergencyKind = S['EmergencyKind'];
+export type EmergencyStatus = S['EmergencyStatus'];
+export type EmergencyOut = S['EmergencyOut'];
+export type EmergencyEventOut = S['EmergencyEventOut'];
+export type SosIn = S['SosIn'];
+export type SosUpdateIn = S['SosUpdateIn'];
+export type SosCancelIn = S['SosCancelIn'];
+export type AlertOut = S['AlertOut'];
+export type AlertSeverity = S['AlertSeverity'];
+export type AlertResponseIn = S['AlertResponseIn'];
+export type AlertResponseOut = S['AlertResponseOut'];
+export type AlertResponseStatus = S['AlertResponseStatus'];
+export type AlarmOut = S['AlarmOut'];
+export type AlarmKind = S['AlarmKind'];
+export type SafetyConsole = S['SafetyConsole'];
+export type HeartbeatIn = S['HeartbeatIn'];
+export type HeartbeatOut = S['HeartbeatOut'];
+export type NetworkKind = S['NetworkKind'];

@@ -121,7 +121,9 @@ async def list_sites(ctx: OrgAdminDep, db: DbDep) -> list[Site]:
 
 @router.post("/sites", response_model=SiteOut, status_code=201)
 async def create_site(body: SiteCreate, ctx: OrgAdminDep, request: Request, db: DbDep) -> Site:
-    site = Site(id=uuid.uuid4(), organisation_id=ctx.org_id, **body.model_dump())
+    data = body.model_dump()
+    data["emergency_phone"] = data["emergency_phone"] or None
+    site = Site(id=uuid.uuid4(), organisation_id=ctx.org_id, **data)
     db.add(site)
     _audit(db, ctx, request, "SITE_CREATED", "site", site.id, body.model_dump())
     await _commit_unique(db, "code", "A site with this code already exists.")
@@ -133,6 +135,8 @@ async def create_site(body: SiteCreate, ctx: OrgAdminDep, request: Request, db: 
 async def update_site(site_id: uuid.UUID, body: SiteUpdate, ctx: OrgAdminDep, request: Request, db: DbDep) -> Site:
     site = await _in_org(db, Site, site_id, ctx.org_id, "Site")
     changes = body.model_dump(exclude_unset=True, exclude_none=True)
+    if "emergency_phone" in changes:
+        changes["emergency_phone"] = changes["emergency_phone"] or None
     for k, v in changes.items():
         setattr(site, k, v)
     _audit(db, ctx, request, "SITE_UPDATED", "site", site.id, {k: str(v) for k, v in changes.items()})

@@ -20,7 +20,13 @@ export const EVENT_TYPES = [
   'SOS_TRIGGERED',
   'HAZARD_ACKNOWLEDGED',
   'EVACUATION_ACKNOWLEDGED',
+  'SOS_UPDATED',
+  'SOS_CANCELLED',
+  'ALERT_RESPONDED',
 ] as const;
+
+/** Safety records: uploaded before anything else waiting on the phone (see outbox.sendable). */
+export const SAFETY_EVENT_TYPES = ['SOS_TRIGGERED', 'SOS_UPDATED', 'SOS_CANCELLED', 'ALERT_RESPONDED'] as const;
 
 export const SYNC_STATUSES = [
   'PENDING',
@@ -51,6 +57,7 @@ const V3_EVENT_TYPES = [
   'FILE_UPLOADED', 'POSITION_UPDATED', 'CHECKPOINT_SCANNED', 'SOS_TRIGGERED', 'HAZARD_ACKNOWLEDGED',
   'EVACUATION_ACKNOWLEDGED',
 ];
+const V5_EVENT_TYPES = [...V3_EVENT_TYPES, 'SOS_UPDATED', 'SOS_CANCELLED', 'ALERT_RESPONDED'];
 const STATUSES_V1 = list(['PENDING', 'UPLOADING', 'SYNCED', 'FAILED', 'RETRY_REQUIRED', 'CONFLICT_REQUIRES_REVIEW']);
 const STATUSES_V4 = list([
   'PENDING', 'UPLOADING', 'SYNCED', 'FAILED', 'RETRY_REQUIRED', 'CONFLICT_REQUIRES_REVIEW', 'DISMISSED',
@@ -200,6 +207,31 @@ export const MIGRATIONS: string[] = [
     ORDER BY created_at, rowid;
   DROP TABLE outbox;
   ALTER TABLE outbox_v4 RENAME TO outbox;
+  CREATE INDEX ix_outbox_worker_status ON outbox (worker_id, sync_status);
+  CREATE INDEX ix_outbox_entity ON outbox (entity_id);
+  `,
+  // 5: SOS updates and withdrawals, and answers to safety alerts.
+  `
+  CREATE TABLE outbox_v5 (
+    id TEXT PRIMARY KEY NOT NULL,
+    worker_id TEXT NOT NULL,
+    site_id TEXT,
+    entity_id TEXT,
+    event_type TEXT NOT NULL CHECK (event_type IN (${list(V5_EVENT_TYPES)})),
+    payload TEXT NOT NULL,
+    device_recorded_at TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    sync_status TEXT NOT NULL DEFAULT 'PENDING' CHECK (sync_status IN (${STATUSES_V4})),
+    retry_count INTEGER NOT NULL DEFAULT 0,
+    last_retry_at TEXT,
+    error_details TEXT,
+    server_acknowledged_at TEXT
+  );
+  INSERT INTO outbox_v5 SELECT id, worker_id, site_id, entity_id, event_type, payload, device_recorded_at,
+    created_at, sync_status, retry_count, last_retry_at, error_details, server_acknowledged_at FROM outbox
+    ORDER BY created_at, rowid;
+  DROP TABLE outbox;
+  ALTER TABLE outbox_v5 RENAME TO outbox;
   CREATE INDEX ix_outbox_worker_status ON outbox (worker_id, sync_status);
   CREATE INDEX ix_outbox_entity ON outbox (entity_id);
   `,

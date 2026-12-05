@@ -99,7 +99,44 @@ it as *Needs review*. Retries of the same change do not create duplicates.
 
 Nothing is ever applied automatically. Nobody can resolve a conflict with their own change.
 
-Not built yet: safety (SOS, alerts, evacuation). That arrives in a later phase.
+### Phase 9 — safety: SOS, alerts, evacuation, health alarms
+
+NAVI-SYNC is **not a certified safety system**. Everything here adds to the site's own alarms, radio and
+muster procedures. There is no push delivery yet: responders see SOS and alarms in the app's safety
+console (polled every 15–20 s while the app is open), in their notifications, or here in `/docs`.
+
+| Area | Endpoints |
+|---|---|
+| SOS (any signed-in user) | `POST /emergencies/sos` (kinds `TRAPPED`, `INJURY`, `FIRE_SMOKE`, `GAS`, `COLLAPSE`, `OTHER`; people count; note; last position or checkpoint; idempotent by the phone's id), `POST /emergencies/{id}/updates`, `POST /emergencies/{id}/cancel`, `GET /emergencies/mine` |
+| Responders (SUPERVISOR, SAFETY_OFFICER, ORG_ADMIN) | `GET /manage/safety-console`, `GET /manage/emergencies[?active=false]`, `GET /manage/emergencies/{id}`, `POST /manage/emergencies/{id}/respond` (message to the worker; first reply = ACKNOWLEDGED), `POST /manage/emergencies/{id}/resolve` |
+| Alerts and evacuation | `POST /manage/safety-alerts` (site or all sites; `is_evacuation` needs `assembly_point`), `GET /manage/safety-alerts`, `GET /manage/safety-alerts/{id}/board` (everyone on shift at the site during the alert, latest answer, `unaccounted`), `POST /manage/safety-alerts/{id}/end`; workers: `GET /safety/alerts`, `POST /safety/alerts/{id}/responses` (`ACKNOWLEDGED`, `SAFE`, `NEED_HELP`) |
+| Health checks | Phones: `POST /safety/heartbeat`. Responders: `GET /manage/health-alarms[?open=false]`, `POST /manage/health-alarms/{id}/acknowledge`, `GET /manage/worker-contact` |
+| Site equipment (ORG_ADMIN) | `POST /admin/monitored-devices` (returns a token once), `GET`, `PATCH` (`active=false` stops watching), `POST /admin/monitored-devices/{id}/token` (reissue) |
+| Equipment reporting | `POST /devices/telemetry` with header `X-Device-Token` (`ok`, `power_source` `MAINS`/`BATTERY`/`UNKNOWN`, `battery_pct`, `detail`) |
+
+**Trapped workers.** An SOS is notified at once to every safety officer and organisation administrator
+and to the worker's supervisor: who, how many people, the site, the last checkpoint or position and its
+age, the note, and how long the SOS waited on the phone before reaching the server. It is never refused
+for a wrong phone clock, an unknown site or a withdrawn checkpoint (those are flagged or left out).
+
+**5-minute checks.** Phones on shift send a heartbeat every 5 minutes. The monitor (inside the API, every
+`NAVISYNC_MONITOR_INTERVAL_S`, one process at a time via a Postgres advisory lock) raises, notifies and
+later clears these alarms:
+
+| Alarm | Raised when | Cleared when |
+|---|---|---|
+| `WORKER_CONTACT_LOST` | on shift and no heartbeat for `NAVISYNC_CONTACT_LOST_AFTER_S` (default 11 min) | the phone reports, or the shift ends |
+| `WORKER_LOW_BATTERY` | on shift, battery ≤ 15 % and not charging (immediately) | charging, above 20 %, or shift ends |
+| `DEVICE_OFFLINE` | no telemetry for twice the device's expected interval | it reports |
+| `DEVICE_FAULT` | it reports `ok=false` (immediately) | it reports `ok=true` |
+| `DEVICE_ON_BATTERY` | it reports `power_source=BATTERY`, i.e. mains failed (immediately) | it reports `MAINS` |
+
+NAVI-SYNC does not talk to radios, repeaters or power supplies itself: each piece of equipment (or a
+small script next to it, e.g. on a gateway that can read a UPS) must call `/devices/telemetry`. A phone
+falling silent has many harmless causes; an alarm means "check on this person now".
+
+Sites can now hold an `emergency_phone` (`PATCH /admin/sites/{id}`; `""` removes it). The app uses it
+for call and SMS fallbacks when the server cannot be reached.
 
 ## Setup (Windows, PowerShell)
 

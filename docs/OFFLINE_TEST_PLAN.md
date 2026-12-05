@@ -27,3 +27,23 @@ unreachable, stop the backend instead.
 | O13 | Leave the phone offline for more than 15 minutes while the access token expires, then go online. | Records upload after a silent token refresh; the worker is not signed out. | |
 
 When all are recorded, keep this file (with results) as the evidence for Phase 10's acceptance run.
+
+## Phase 9: safety tests (not run yet)
+
+Needs: a worker phone (development build), a second phone or tablet signed in as a safety officer or
+supervisor with the app open, the backend running with the monitor on (`NAVISYNC_MONITOR_INTERVAL_S=60`),
+and a real site with `emergency_phone` set. Tell the site's control room before testing so a test SOS is
+not mistaken for a real one.
+
+| # | Steps | Expected | Result |
+|---|---|---|---|
+| S1 | Worker online, on shift: scan a checkpoint, choose Trapped, 3 people, hold SOS for 2 s. | Within ~20 s the responder's phone vibrates and shows "SOS Trapped: <name> +2" with the checkpoint. The worker's card says "Delivered, no reply yet". | |
+| S2 | Responder replies "Team entering from portal B" in the console. | Worker's card changes to "Received by <responder>" with the message within ~15 s. | |
+| S3 | Worker in airplane mode: hold SOS. | Card says "Saved on this phone. NOT delivered yet: nobody knows", with Call and Text buttons; the phone vibrates (self-check alarm "NOT been delivered"). Never shown as delivered. | |
+| S4 | From S3, turn airplane mode off. | SOS is sent before other waiting records within ~15 s; responder notification says how many minutes it waited on the phone. | |
+| S5 | Tap Text SOS and Call. | Messages app opens with the site number and an SOS text with name, site and last position; dialler opens with the number. | |
+| S6 | Worker on shift, then airplane mode for 12 minutes (app in background, screen off). | Worker's phone vibrates after ~10 min. Responders get "No contact: <name>" after ~11–12 min. Turning airplane mode off clears it within ~5 min. | |
+| S7 | Battery under 15 % and unplugged, on shift. | Phone alarm "Battery low", responders get "Low phone battery" within 5 min; plugging in clears it. | |
+| S8 | Check in; lock the phone for 30 minutes. | The "NAVI-SYNC: on shift" notification stays; `/manage/worker-contact` shows heartbeats every ~5 min. Check out: notification disappears. | |
+| S9 | Register a device; report `power_source=BATTERY` with curl; then stop reporting for 3× the interval. | "Power failure" alarm immediately; then "Equipment not reporting"; both clear when it reports MAINS again. | |
+| S10 | Responder sends an evacuation alert to the site. | Worker sees "EVACUATE: …" above any screen with vibration; answers I am safe; board shows `unaccounted` falling to 0. | |

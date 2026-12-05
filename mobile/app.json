@@ -73,7 +73,8 @@
         {
           "motionPermission": "NAVI-SYNC counts steps only when you switch on the experimental step-based estimate."
         }
-      ]
+      ],
+      "./plugins/withShiftSafetyService"
     ]
   }
 }

@@ -7,16 +7,23 @@ import { randomUUID } from 'expo-crypto';
 
 import { queryClient } from '@/api/queryClient';
 import type {
+  AlertResponseIn,
+  AlertResponseStatus,
   ChecklistTemplateOut,
   DefectCreate,
+  EmergencyKind,
   InspectionCreate,
   InspectionSubmitIn,
   PositionIn,
   ShiftEventIn,
   ShiftEventType,
+  SosCancelIn,
+  SosIn,
+  SosUpdateIn,
   WorkOrderActionIn,
 } from '@/api/types';
 import { inspectionDrafts, localFiles, localInspections, outbox, type EventType } from '@/database/repositories';
+import { GPS_STALE_AFTER_MS, ageMs, type Fix } from '@/domain/geo';
 import { toResponses, type Answers } from '@/domain/inspections';
 import type { WorkerAction } from '@/domain/workOrders';
 import { syncNow } from '@/services/synchronization/syncEngine';
@@ -257,4 +264,120 @@ export async function retryRecord(id: string): Promise<void> {
 export async function dismissRecord(id: string): Promise<void> {
   await outbox.dismiss(id, requireUser());
   await queryClient.invalidateQueries({ queryKey: ['local'] });
+}
+
+// --- safety --------------------------------------------------------------------------------------
+
+/** The phone's last known position, described honestly: an old GPS reading is sent as LAST_KNOWN. */
+export function positionFromFix(fix: Fix | null): PositionIn {
+  if (!fix) return { source: 'NONE' };
+  const source = fix.source === 'GPS' ? (ageMs(fix) > GPS_STALE_AFTER_MS ? 'LAST_KNOWN' : 'GPS') : fix.source;
+  return {
+    source,
+    latitude: fix.latitude,
+    longitude: fix.longitude,
+    accuracy_m: fix.accuracyM,
+    recorded_at: fix.recordedAt,
+  };
+}
+
+/**
+ * Raise an SOS. It is saved on the phone first (so it survives no signal, a crash or a flat battery
+ * once restarted), then sent at once and retried every 15 seconds until the server confirms it.
+ */
+export async function raiseSos(opts: {
+  kind: EmergencyKind;
+  peopleCount: number;
+  note?: string | null;
+  siteId: string | null;
+  shiftId: string | null;
+  fix: Fix | null;
+}): Promise<string> {
+  const workerId = requireUser();
+  const id = randomUUID();
+  const recordedAt = new Date().toISOString();
+  const payload: SosIn = {
+    id,
+    kind: opts.kind,
+    people_count: opts.peopleCount,
+    note: opts.note?.trim() || null,
+    site_id: opts.siteId,
+    shift_id: opts.shiftId,
+    checkpoint_id: opts.fix?.source === 'CHECKPOINT' ? (opts.fix.checkpointId ?? null) : null,
+    position: positionFromFix(opts.fix),
+    device_recorded_at: recordedAt,
+  };
+  await outbox.enqueue({
+    id,
+    workerId,
+    siteId: opts.siteId,
+    entityId: id,
+    eventType: 'SOS_TRIGGERED',
+    payload,
+    deviceRecordedAt: recordedAt,
+  });
+  await afterSave();
+  return id;
+}
+
+export async function updateSos(emergencyId: string, update: { note?: string | null; peopleCount?: number | null }) {
+  const workerId = requireUser();
+  const eventId = randomUUID();
+  const recordedAt = new Date().toISOString();
+  const payload: SosUpdateIn = {
+    event_id: eventId,
+    note: update.note?.trim() || null,
+    people_count: update.peopleCount ?? null,
+    device_recorded_at: recordedAt,
+  };
+  await outbox.enqueue({
+    id: eventId,
+    workerId,
+    siteId: null,
+    entityId: emergencyId,
+    eventType: 'SOS_UPDATED',
+    payload,
+    deviceRecordedAt: recordedAt,
+  });
+  await afterSave();
+}
+
+export async function cancelSos(emergencyId: string, note: string) {
+  const workerId = requireUser();
+  const eventId = randomUUID();
+  const recordedAt = new Date().toISOString();
+  const payload: SosCancelIn = { event_id: eventId, note: note.trim(), device_recorded_at: recordedAt };
+  await outbox.enqueue({
+    id: eventId,
+    workerId,
+    siteId: null,
+    entityId: emergencyId,
+    eventType: 'SOS_CANCELLED',
+    payload,
+    deviceRecordedAt: recordedAt,
+  });
+  await afterSave();
+}
+
+export async function answerAlert(alertId: string, status: AlertResponseStatus, fix: Fix | null, note?: string | null) {
+  const workerId = requireUser();
+  const id = randomUUID();
+  const recordedAt = new Date().toISOString();
+  const payload: AlertResponseIn = {
+    id,
+    status,
+    note: note?.trim() || null,
+    position: positionFromFix(fix),
+    device_recorded_at: recordedAt,
+  };
+  await outbox.enqueue({
+    id,
+    workerId,
+    siteId: null,
+    entityId: alertId,
+    eventType: 'ALERT_RESPONDED',
+    payload,
+    deviceRecordedAt: recordedAt,
+  });
+  await afterSave();
 }

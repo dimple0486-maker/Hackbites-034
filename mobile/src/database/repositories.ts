@@ -1,6 +1,6 @@
 import type { WorkerMe } from '@/api/types';
 import { getDb } from './db';
-import type { EVENT_TYPES, SYNC_STATUSES } from './migrations';
+import { SAFETY_EVENT_TYPES, type EVENT_TYPES, type SYNC_STATUSES } from './migrations';
 
 export type SyncStatus = (typeof SYNC_STATUSES)[number];
 export type EventType = (typeof EVENT_TYPES)[number];
@@ -118,7 +118,9 @@ export type NewOutboxEvent = {
 /** Statuses the sync engine will (re)send. UPLOADING is included in case the app stopped mid-upload. */
 const SENDABLE: SyncStatus[] = ['PENDING', 'RETRY_REQUIRED', 'UPLOADING'];
 const UNSYNCED: SyncStatus[] = ['PENDING', 'UPLOADING', 'RETRY_REQUIRED', 'FAILED', 'CONFLICT_REQUIRES_REVIEW'];
-const inList = (xs: string[]) => xs.map((x) => `'${x}'`).join(', ');
+const inList = (xs: readonly string[]) => xs.map((x) => `'${x}'`).join(', ');
+/** SOS and alert answers go first; everything else keeps the order it was made in. */
+const SEND_ORDER = `CASE WHEN event_type IN (${inList(SAFETY_EVENT_TYPES)}) THEN 0 ELSE 1 END, created_at, rowid`;
 
 export const outbox = {
   /** Add a record. With ifAbsent, a record whose id is already queued is left as it is. */
@@ -141,7 +143,7 @@ export const outbox = {
   async sendable(workerId: string): Promise<OutboxRow[]> {
     const db = await getDb();
     return db.getAllAsync<OutboxRow>(
-      `SELECT * FROM outbox WHERE worker_id = ? AND sync_status IN (${inList(SENDABLE)}) ORDER BY created_at, rowid`,
+      `SELECT * FROM outbox WHERE worker_id = ? AND sync_status IN (${inList(SENDABLE)}) ORDER BY ${SEND_ORDER}`,
       workerId,
     );
   },
@@ -217,6 +219,28 @@ export const outbox = {
       workerId,
     );
     return row?.n ?? 0;
+  },
+
+  /** Safety records (SOS, alert answers) still waiting to be sent. */
+  async urgentCount(workerId: string): Promise<number> {
+    const db = await getDb();
+    const row = await db.getFirstAsync<{ n: number }>(
+      `SELECT COUNT(*) AS n FROM outbox WHERE worker_id = ? AND sync_status IN (${inList(SENDABLE)})
+       AND event_type IN (${inList(SAFETY_EVENT_TYPES)})`,
+      workerId,
+    );
+    return row?.n ?? 0;
+  },
+
+  /** Safety records of every status, newest first, for the Safety screen. */
+  async safety(workerId: string, limit = 50): Promise<OutboxRow[]> {
+    const db = await getDb();
+    return db.getAllAsync<OutboxRow>(
+      `SELECT * FROM outbox WHERE worker_id = ? AND event_type IN (${inList(SAFETY_EVENT_TYPES)})
+       ORDER BY created_at DESC, rowid DESC LIMIT ?`,
+      workerId,
+      limit,
+    );
   },
 
   /** The worker asks to send a refused record again (e.g. after their supervisor fixed an assignment). */

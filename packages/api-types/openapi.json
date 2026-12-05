@@ -1644,6 +1644,1305 @@
         }
       }
     },
+    "/api/v1/emergencies/sos": {
+      "post": {
+        "tags": [
+          "safety"
+        ],
+        "summary": "Raise Sos",
+        "description": "Raise an SOS (TRAPPED, INJURY, ...). Sending the same id again returns the first one with replayed=true.\nEvery safety officer and organisation administrator, and the worker's supervisor, is notified at once.",
+        "operationId": "raise_sos_api_v1_emergencies_sos_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SosIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmergencyOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/emergencies/{emergency_id}/updates": {
+      "post": {
+        "tags": [
+          "safety"
+        ],
+        "summary": "Update Sos",
+        "operationId": "update_sos_api_v1_emergencies__emergency_id__updates_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "emergency_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Emergency Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SosUpdateIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmergencyOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/emergencies/{emergency_id}/cancel": {
+      "post": {
+        "tags": [
+          "safety"
+        ],
+        "summary": "Cancel Sos",
+        "description": "Withdraw your own SOS (for example, you got out). Responders are told.",
+        "operationId": "cancel_sos_api_v1_emergencies__emergency_id__cancel_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "emergency_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Emergency Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SosCancelIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmergencyOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/emergencies/mine": {
+      "get": {
+        "tags": [
+          "safety"
+        ],
+        "summary": "My Emergencies",
+        "description": "Your SOS with each responder's reply.",
+        "operationId": "my_emergencies_api_v1_emergencies_mine_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EmergencyOut"
+                  },
+                  "title": "Response My Emergencies Api V1 Emergencies Mine Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/safety/alerts": {
+      "get": {
+        "tags": [
+          "safety"
+        ],
+        "summary": "My Alerts",
+        "description": "Active alerts for your sites and the whole organisation, and those that ended in the last day.",
+        "operationId": "my_alerts_api_v1_safety_alerts_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AlertOut"
+                  },
+                  "type": "array",
+                  "title": "Response My Alerts Api V1 Safety Alerts Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/safety/alerts/{alert_id}/responses": {
+      "post": {
+        "tags": [
+          "safety"
+        ],
+        "summary": "Answer Alert",
+        "operationId": "answer_alert_api_v1_safety_alerts__alert_id__responses_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "alert_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Alert Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlertResponseIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertResponseOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/safety/heartbeat": {
+      "post": {
+        "tags": [
+          "safety"
+        ],
+        "summary": "Heartbeat",
+        "description": "Sent by the app every few minutes while its user is on shift. A missing heartbeat raises an alarm.",
+        "operationId": "heartbeat_api_v1_safety_heartbeat_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HeartbeatIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeartbeatOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/manage/safety-console": {
+      "get": {
+        "tags": [
+          "safety",
+          "supervision"
+        ],
+        "summary": "Console",
+        "description": "Open emergencies, open alarms and active alerts in one request (what the app's console polls).",
+        "operationId": "console_api_v1_manage_safety_console_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SafetyConsole"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/manage/emergencies": {
+      "get": {
+        "tags": [
+          "safety",
+          "supervision"
+        ],
+        "summary": "List Emergencies",
+        "operationId": "list_emergencies_api_v1_manage_emergencies_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "active",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true,
+              "title": "Active"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EmergencyOut"
+                  },
+                  "title": "Response List Emergencies Api V1 Manage Emergencies Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/manage/emergencies/{emergency_id}": {
+      "get": {
+        "tags": [
+          "safety",
+          "supervision"
+        ],
+        "summary": "Get Emergency",
+        "operationId": "get_emergency_api_v1_manage_emergencies__emergency_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "emergency_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Emergency Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmergencyOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/manage/emergencies/{emergency_id}/respond": {
+      "post": {
+        "tags": [
+          "safety",
+          "supervision"
+        ],
+        "summary": "Respond Emergency",
+        "description": "Tell the worker their SOS was received and what is happening. The first reply marks it ACKNOWLEDGED;\nsend more replies as things change. The worker sees the latest when their phone reaches the server.",
+        "operationId": "respond_emergency_api_v1_manage_emergencies__emergency_id__respond_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "emergency_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Emergency Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RespondIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmergencyOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/manage/emergencies/{emergency_id}/resolve": {
+      "post": {
+        "tags": [
+          "safety",
+          "supervision"
+        ],
+        "summary": "Resolve Emergency",
+        "operationId": "resolve_emergency_api_v1_manage_emergencies__emergency_id__resolve_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "emergency_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Emergency Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloseIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmergencyOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/manage/safety-alerts": {
+      "post": {
+        "tags": [
+          "safety",
+          "supervision"
+        ],
+        "summary": "Send Alert",
+        "description": "Send an alert to everyone assigned to a site (or to every site). Set is_evacuation and assembly_point to\nask each worker to report SAFE or NEED_HELP; follow it on the alert's board.",
+        "operationId": "send_alert_api_v1_manage_safety_alerts_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlertCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "safety",
+          "supervision"
+        ],
+        "summary": "List Alerts",
+        "operationId": "list_alerts_api_v1_manage_safety_alerts_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "active",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true,
+              "title": "Active"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AlertOut"
+                  },
+                  "title": "Response List Alerts Api V1 Manage Safety Alerts Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/manage/safety-alerts/{alert_id}/board": {
+      "get": {
+        "tags": [
+          "safety",
+          "supervision"
+        ],
+        "summary": "Alert Board",
+        "description": "Everyone who had a shift at the site while the alert was active, with their latest answer.\nNEED_HELP first, then no answer. 'unaccounted' counts those on site who have not answered SAFE.",
+        "operationId": "alert_board_api_v1_manage_safety_alerts__alert_id__board_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "alert_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Alert Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertBoard"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/manage/safety-alerts/{alert_id}/end": {
+      "post": {
+        "tags": [
+          "safety",
+          "supervision"
+        ],
+        "summary": "End Alert",
+        "operationId": "end_alert_api_v1_manage_safety_alerts__alert_id__end_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "alert_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Alert Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloseIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/manage/health-alarms": {
+      "get": {
+        "tags": [
+          "safety",
+          "supervision"
+        ],
+        "summary": "List Alarms",
+        "operationId": "list_alarms_api_v1_manage_health_alarms_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "open",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true,
+              "title": "Open"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AlarmOut"
+                  },
+                  "title": "Response List Alarms Api V1 Manage Health Alarms Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/manage/health-alarms/{alarm_id}/acknowledge": {
+      "post": {
+        "tags": [
+          "safety",
+          "supervision"
+        ],
+        "summary": "Acknowledge Alarm",
+        "description": "Record that you are checking. The alarm stays open until the phone or device reports normally again.",
+        "operationId": "acknowledge_alarm_api_v1_manage_health_alarms__alarm_id__acknowledge_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "alarm_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Alarm Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlarmAckIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlarmOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/manage/worker-contact": {
+      "get": {
+        "tags": [
+          "safety",
+          "supervision"
+        ],
+        "summary": "Worker Contact",
+        "description": "Everyone on shift now and when their phone last reported. Out-of-contact first.",
+        "operationId": "worker_contact_api_v1_manage_worker_contact_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "site_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Site Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ContactRow"
+                  },
+                  "title": "Response Worker Contact Api V1 Manage Worker Contact Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/monitored-devices": {
+      "post": {
+        "tags": [
+          "safety",
+          "admin"
+        ],
+        "summary": "Register Device",
+        "description": "Register a piece of site equipment whose health should be watched. The token is shown once: configure the\nequipment (or a small script next to it) to POST /devices/telemetry with it every expected_interval_s.",
+        "operationId": "register_device_api_v1_admin_monitored_devices_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceTokenOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "safety",
+          "admin"
+        ],
+        "summary": "List Devices",
+        "operationId": "list_devices_api_v1_admin_monitored_devices_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "site_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Site Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DeviceOut"
+                  },
+                  "title": "Response List Devices Api V1 Admin Monitored Devices Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/monitored-devices/{device_id}": {
+      "patch": {
+        "tags": [
+          "safety",
+          "admin"
+        ],
+        "summary": "Update Device",
+        "description": "Set active=false to stop watching it (its open alarms clear on the next check).",
+        "operationId": "update_device_api_v1_admin_monitored_devices__device_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "device_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Device Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/monitored-devices/{device_id}/token": {
+      "post": {
+        "tags": [
+          "safety",
+          "admin"
+        ],
+        "summary": "Reissue Device Token",
+        "description": "Replace the device's token (the old one stops working at once).",
+        "operationId": "reissue_device_token_api_v1_admin_monitored_devices__device_id__token_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "device_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Device Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceTokenOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/devices/telemetry": {
+      "post": {
+        "tags": [
+          "safety",
+          "devices"
+        ],
+        "summary": "Device Telemetry",
+        "description": "Called by site equipment, not by people. Authenticate with the X-Device-Token header.\nok=false raises DEVICE_FAULT and power_source=BATTERY raises DEVICE_ON_BATTERY immediately.",
+        "operationId": "device_telemetry_api_v1_devices_telemetry_post",
+        "parameters": [
+          {
+            "name": "x-device-token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Device-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TelemetryIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelemetryOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/manage/work-orders": {
       "post": {
         "tags": [
@@ -5102,6 +6401,471 @@
   },
   "components": {
     "schemas": {
+      "AlarmAckIn": {
+        "properties": {
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "note"
+        ],
+        "title": "AlarmAckIn"
+      },
+      "AlarmKind": {
+        "type": "string",
+        "enum": [
+          "WORKER_CONTACT_LOST",
+          "WORKER_LOW_BATTERY",
+          "DEVICE_OFFLINE",
+          "DEVICE_FAULT",
+          "DEVICE_ON_BATTERY"
+        ],
+        "title": "AlarmKind"
+      },
+      "AlarmOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AlarmKind"
+          },
+          "site_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Site Id"
+          },
+          "site_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Site Name"
+          },
+          "subject_type": {
+            "type": "string",
+            "title": "Subject Type"
+          },
+          "subject_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Subject Id"
+          },
+          "subject_name": {
+            "type": "string",
+            "title": "Subject Name"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "raised_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Raised At"
+          },
+          "cleared_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cleared At"
+          },
+          "clear_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clear Reason"
+          },
+          "acknowledged_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acknowledged By"
+          },
+          "acknowledged_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acknowledged At"
+          },
+          "acknowledge_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acknowledge Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "site_id",
+          "site_name",
+          "subject_type",
+          "subject_id",
+          "subject_name",
+          "message",
+          "raised_at",
+          "cleared_at",
+          "clear_reason",
+          "acknowledged_by",
+          "acknowledged_at",
+          "acknowledge_note"
+        ],
+        "title": "AlarmOut"
+      },
+      "AlertBoard": {
+        "properties": {
+          "alert": {
+            "$ref": "#/components/schemas/AlertOut"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/BoardRow"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "unaccounted": {
+            "type": "integer",
+            "title": "Unaccounted"
+          }
+        },
+        "type": "object",
+        "required": [
+          "alert",
+          "rows",
+          "unaccounted"
+        ],
+        "title": "AlertBoard"
+      },
+      "AlertCreate": {
+        "properties": {
+          "site_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Site Id"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/AlertSeverity"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Body"
+          },
+          "is_evacuation": {
+            "type": "boolean",
+            "title": "Is Evacuation",
+            "default": false
+          },
+          "assembly_point": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assembly Point"
+          }
+        },
+        "type": "object",
+        "required": [
+          "severity",
+          "title",
+          "body"
+        ],
+        "title": "AlertCreate"
+      },
+      "AlertOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "site_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Site Id"
+          },
+          "site_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Site Name"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/AlertSeverity"
+          },
+          "is_evacuation": {
+            "type": "boolean",
+            "title": "Is Evacuation"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "assembly_point": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assembly Point"
+          },
+          "created_by": {
+            "type": "string",
+            "title": "Created By"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "ended_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended By"
+          },
+          "end_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Note"
+          },
+          "my_response": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MyAlertResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "response_counts": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Response Counts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "site_id",
+          "site_name",
+          "severity",
+          "is_evacuation",
+          "title",
+          "body",
+          "assembly_point",
+          "created_by",
+          "created_at",
+          "ended_at",
+          "ended_by",
+          "end_note"
+        ],
+        "title": "AlertOut"
+      },
+      "AlertResponseIn": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AlertResponseStatus"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "position": {
+            "$ref": "#/components/schemas/PositionIn",
+            "default": {
+              "source": "NONE"
+            }
+          },
+          "device_recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Device Recorded At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "device_recorded_at"
+        ],
+        "title": "AlertResponseIn"
+      },
+      "AlertResponseOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AlertResponseStatus"
+          },
+          "replayed": {
+            "type": "boolean",
+            "title": "Replayed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "replayed"
+        ],
+        "title": "AlertResponseOut"
+      },
+      "AlertResponseStatus": {
+        "type": "string",
+        "enum": [
+          "ACKNOWLEDGED",
+          "SAFE",
+          "NEED_HELP"
+        ],
+        "title": "AlertResponseStatus"
+      },
+      "AlertSeverity": {
+        "type": "string",
+        "enum": [
+          "INFO",
+          "WARNING",
+          "CRITICAL"
+        ],
+        "title": "AlertSeverity"
+      },
       "AssetCreate": {
         "properties": {
           "latitude": {
@@ -5395,6 +7159,17 @@
           "is_primary": {
             "type": "boolean",
             "title": "Is Primary"
+          },
+          "emergency_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emergency Phone"
           }
         },
         "type": "object",
@@ -5527,6 +7302,107 @@
           "is_restricted"
         ],
         "title": "AuthorisedZone"
+      },
+      "BoardRow": {
+        "properties": {
+          "worker": {
+            "$ref": "#/components/schemas/PersonRef"
+          },
+          "on_site_during_alert": {
+            "type": "boolean",
+            "title": "On Site During Alert"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AlertResponseStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "answered_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answered At"
+          },
+          "position_source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PositionSource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude"
+          },
+          "last_heartbeat_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Heartbeat At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "worker",
+          "on_site_during_alert",
+          "status",
+          "note",
+          "answered_at",
+          "position_source",
+          "latitude",
+          "longitude",
+          "last_heartbeat_at"
+        ],
+        "title": "BoardRow"
       },
       "Body_publish_map_api_v1_admin_sites__site_id__maps_post": {
         "properties": {
@@ -6322,6 +8198,21 @@
         "type": "object",
         "title": "CheckpointUpdate"
       },
+      "CloseIn": {
+        "properties": {
+          "note": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "note"
+        ],
+        "title": "CloseIn"
+      },
       "ConflictResolution": {
         "type": "string",
         "enum": [
@@ -6337,6 +8228,105 @@
           "RESOLVED"
         ],
         "title": "ConflictStatus"
+      },
+      "ContactRow": {
+        "properties": {
+          "worker": {
+            "$ref": "#/components/schemas/PersonRef"
+          },
+          "site_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Site Id"
+          },
+          "site_name": {
+            "type": "string",
+            "title": "Site Name"
+          },
+          "shift_status": {
+            "type": "string",
+            "title": "Shift Status"
+          },
+          "checked_in_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Checked In At"
+          },
+          "last_heartbeat_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Heartbeat At"
+          },
+          "battery_level": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Battery Level"
+          },
+          "charging": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Charging"
+          },
+          "network": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NetworkKind"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pending_uploads": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pending Uploads"
+          },
+          "contact_lost": {
+            "type": "boolean",
+            "title": "Contact Lost"
+          }
+        },
+        "type": "object",
+        "required": [
+          "worker",
+          "site_id",
+          "site_name",
+          "shift_status",
+          "checked_in_at",
+          "last_heartbeat_at",
+          "battery_level",
+          "charging",
+          "network",
+          "pending_uploads",
+          "contact_lost"
+        ],
+        "title": "ContactRow"
       },
       "CurrentShiftOut": {
         "properties": {
@@ -7105,6 +9095,51 @@
         ],
         "title": "DepartmentOut"
       },
+      "DeviceCreate": {
+        "properties": {
+          "site_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Site Id"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DeviceKind"
+          },
+          "location_note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Note"
+          },
+          "expected_interval_s": {
+            "type": "integer",
+            "maximum": 3600.0,
+            "minimum": 30.0,
+            "title": "Expected Interval S",
+            "default": 300
+          }
+        },
+        "type": "object",
+        "required": [
+          "site_id",
+          "name",
+          "kind"
+        ],
+        "title": "DeviceCreate"
+      },
       "DeviceInfo": {
         "properties": {
           "device_name": {
@@ -7145,6 +9180,580 @@
         },
         "type": "object",
         "title": "DeviceInfo"
+      },
+      "DeviceKind": {
+        "type": "string",
+        "enum": [
+          "RADIO_REPEATER",
+          "NETWORK_GATEWAY",
+          "POWER_SUPPLY",
+          "GAS_DETECTOR",
+          "VENTILATION",
+          "CAMERA",
+          "OTHER"
+        ],
+        "title": "DeviceKind"
+      },
+      "DeviceOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "site_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Site Id"
+          },
+          "site_name": {
+            "type": "string",
+            "title": "Site Name"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DeviceKind"
+          },
+          "location_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Note"
+          },
+          "expected_interval_s": {
+            "type": "integer",
+            "title": "Expected Interval S"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active"
+          },
+          "last_seen_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Seen At"
+          },
+          "last_ok": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Ok"
+          },
+          "last_power_source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PowerSource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last_battery_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Battery Pct"
+          },
+          "last_detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "site_id",
+          "site_name",
+          "name",
+          "kind",
+          "location_note",
+          "expected_interval_s",
+          "active",
+          "last_seen_at",
+          "last_ok",
+          "last_power_source",
+          "last_battery_pct",
+          "last_detail"
+        ],
+        "title": "DeviceOut"
+      },
+      "DeviceTokenOut": {
+        "properties": {
+          "device": {
+            "$ref": "#/components/schemas/DeviceOut"
+          },
+          "token": {
+            "type": "string",
+            "title": "Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "device",
+          "token"
+        ],
+        "title": "DeviceTokenOut"
+      },
+      "DeviceUpdate": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "location_note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Note"
+          },
+          "expected_interval_s": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 3600.0,
+                "minimum": 30.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Interval S"
+          },
+          "active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active"
+          }
+        },
+        "type": "object",
+        "title": "DeviceUpdate"
+      },
+      "EmergencyEventOut": {
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/EmergencyEventType"
+          },
+          "actor": {
+            "type": "string",
+            "title": "Actor"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "people_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "People Count"
+          },
+          "device_recorded_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Recorded At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "actor",
+          "note",
+          "people_count",
+          "device_recorded_at",
+          "created_at"
+        ],
+        "title": "EmergencyEventOut"
+      },
+      "EmergencyEventType": {
+        "type": "string",
+        "enum": [
+          "RAISED",
+          "WORKER_UPDATE",
+          "RESPONSE",
+          "CANCELLED",
+          "RESOLVED"
+        ],
+        "title": "EmergencyEventType"
+      },
+      "EmergencyKind": {
+        "type": "string",
+        "enum": [
+          "TRAPPED",
+          "INJURY",
+          "FIRE_SMOKE",
+          "GAS",
+          "COLLAPSE",
+          "OTHER"
+        ],
+        "title": "EmergencyKind"
+      },
+      "EmergencyOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/EmergencyKind"
+          },
+          "status": {
+            "$ref": "#/components/schemas/EmergencyStatus"
+          },
+          "people_count": {
+            "type": "integer",
+            "title": "People Count"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "worker": {
+            "$ref": "#/components/schemas/PersonRef"
+          },
+          "site_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Site Id"
+          },
+          "site_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Site Name"
+          },
+          "site_emergency_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Site Emergency Phone"
+          },
+          "shift_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shift Id"
+          },
+          "checkpoint_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checkpoint Code"
+          },
+          "checkpoint_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checkpoint Name"
+          },
+          "position_source": {
+            "$ref": "#/components/schemas/PositionSource"
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude"
+          },
+          "accuracy_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accuracy M"
+          },
+          "position_recorded_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position Recorded At"
+          },
+          "device_recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Device Recorded At"
+          },
+          "server_received_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Server Received At"
+          },
+          "device_clock_suspect": {
+            "type": "boolean",
+            "title": "Device Clock Suspect"
+          },
+          "acknowledged_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acknowledged By"
+          },
+          "acknowledged_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acknowledged At"
+          },
+          "response_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Response Message"
+          },
+          "closed_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed By"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "closing_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closing Note"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/EmergencyEventOut"
+            },
+            "type": "array",
+            "title": "Events",
+            "default": []
+          },
+          "replayed": {
+            "type": "boolean",
+            "title": "Replayed",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "kind",
+          "status",
+          "people_count",
+          "note",
+          "worker",
+          "site_id",
+          "site_name",
+          "site_emergency_phone",
+          "shift_id",
+          "checkpoint_code",
+          "checkpoint_name",
+          "position_source",
+          "latitude",
+          "longitude",
+          "accuracy_m",
+          "position_recorded_at",
+          "device_recorded_at",
+          "server_received_at",
+          "device_clock_suspect",
+          "acknowledged_by",
+          "acknowledged_at",
+          "response_message",
+          "closed_by",
+          "closed_at",
+          "closing_note"
+        ],
+        "title": "EmergencyOut"
+      },
+      "EmergencyStatus": {
+        "type": "string",
+        "enum": [
+          "OPEN",
+          "ACKNOWLEDGED",
+          "RESOLVED",
+          "CANCELLED"
+        ],
+        "title": "EmergencyStatus"
       },
       "FileOut": {
         "properties": {
@@ -7210,6 +9819,103 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "HeartbeatIn": {
+        "properties": {
+          "shift_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shift Id"
+          },
+          "battery_level": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Battery Level"
+          },
+          "charging": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Charging"
+          },
+          "network": {
+            "$ref": "#/components/schemas/NetworkKind",
+            "default": "UNKNOWN"
+          },
+          "pending_uploads": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Pending Uploads",
+            "default": 0
+          },
+          "app_version": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 32
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App Version"
+          },
+          "device_recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Device Recorded At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "device_recorded_at"
+        ],
+        "title": "HeartbeatIn"
+      },
+      "HeartbeatOut": {
+        "properties": {
+          "server_time": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Server Time"
+          },
+          "interval_s": {
+            "type": "integer",
+            "title": "Interval S"
+          },
+          "contact_lost_after_s": {
+            "type": "integer",
+            "title": "Contact Lost After S"
+          }
+        },
+        "type": "object",
+        "required": [
+          "server_time",
+          "interval_s",
+          "contact_lost_after_s"
+        ],
+        "title": "HeartbeatOut"
       },
       "InspectionAssign": {
         "properties": {
@@ -8118,6 +10824,42 @@
         ],
         "title": "MapSummary"
       },
+      "MyAlertResponse": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/AlertResponseStatus"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "device_recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Device Recorded At"
+          },
+          "server_received_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Server Received At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "note",
+          "device_recorded_at",
+          "server_received_at"
+        ],
+        "title": "MyAlertResponse"
+      },
       "NamedRef": {
         "properties": {
           "id": {
@@ -8136,6 +10878,16 @@
           "name"
         ],
         "title": "NamedRef"
+      },
+      "NetworkKind": {
+        "type": "string",
+        "enum": [
+          "WIFI",
+          "CELLULAR",
+          "OTHER",
+          "UNKNOWN"
+        ],
+        "title": "NetworkKind"
       },
       "NotificationOut": {
         "properties": {
@@ -8415,6 +11167,15 @@
         ],
         "title": "PositionSource"
       },
+      "PowerSource": {
+        "type": "string",
+        "enum": [
+          "MAINS",
+          "BATTERY",
+          "UNKNOWN"
+        ],
+        "title": "PowerSource"
+      },
       "RecordStatus": {
         "type": "string",
         "enum": [
@@ -8456,6 +11217,21 @@
           "note"
         ],
         "title": "ResolveIn"
+      },
+      "RespondIn": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "RespondIn"
       },
       "ResponseIn": {
         "properties": {
@@ -8750,6 +11526,45 @@
           "edges"
         ],
         "title": "RouteGraph"
+      },
+      "SafetyConsole": {
+        "properties": {
+          "server_time": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Server Time"
+          },
+          "emergencies": {
+            "items": {
+              "$ref": "#/components/schemas/EmergencyOut"
+            },
+            "type": "array",
+            "title": "Emergencies"
+          },
+          "alarms": {
+            "items": {
+              "$ref": "#/components/schemas/AlarmOut"
+            },
+            "type": "array",
+            "title": "Alarms"
+          },
+          "alerts": {
+            "items": {
+              "$ref": "#/components/schemas/AlertOut"
+            },
+            "type": "array",
+            "title": "Alerts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "server_time",
+          "emergencies",
+          "alarms",
+          "alerts"
+        ],
+        "title": "SafetyConsole",
+        "description": "Everything a responder's phone polls in one request."
       },
       "SessionOut": {
         "properties": {
@@ -9443,6 +12258,19 @@
             "maxLength": 64,
             "minLength": 1,
             "title": "Timezone"
+          },
+          "emergency_phone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 32,
+                "pattern": "^(\\+?[0-9][0-9 ()-]{1,30})?$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emergency Phone"
           }
         },
         "type": "object",
@@ -9665,6 +12493,17 @@
             "type": "string",
             "title": "Timezone"
           },
+          "emergency_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emergency Phone"
+          },
           "status": {
             "$ref": "#/components/schemas/RecordStatus"
           },
@@ -9680,6 +12519,7 @@
           "code",
           "name",
           "timezone",
+          "emergency_phone",
           "status",
           "created_at"
         ],
@@ -9742,6 +12582,19 @@
             ],
             "title": "Timezone"
           },
+          "emergency_phone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 32,
+                "pattern": "^(\\+?[0-9][0-9 ()-]{1,30})?$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emergency Phone"
+          },
           "status": {
             "anyOf": [
               {
@@ -9789,6 +12642,166 @@
           "authorised"
         ],
         "title": "SiteZoneOut"
+      },
+      "SosCancelIn": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Event Id"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Note"
+          },
+          "device_recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Device Recorded At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "event_id",
+          "note",
+          "device_recorded_at"
+        ],
+        "title": "SosCancelIn"
+      },
+      "SosIn": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/EmergencyKind"
+          },
+          "people_count": {
+            "type": "integer",
+            "maximum": 500.0,
+            "minimum": 1.0,
+            "title": "People Count",
+            "default": 1
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "site_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Site Id"
+          },
+          "shift_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shift Id"
+          },
+          "checkpoint_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checkpoint Id"
+          },
+          "position": {
+            "$ref": "#/components/schemas/PositionIn",
+            "default": {
+              "source": "NONE"
+            }
+          },
+          "device_recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Device Recorded At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "device_recorded_at"
+        ],
+        "title": "SosIn",
+        "description": "Sent by the phone, possibly long after it was raised (it waits in the phone's queue while offline)."
+      },
+      "SosUpdateIn": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Event Id"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "people_count": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 500.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "People Count"
+          },
+          "device_recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Device Recorded At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "event_id",
+          "device_recorded_at"
+        ],
+        "title": "SosUpdateIn"
       },
       "SyncConflictOut": {
         "properties": {
@@ -10016,6 +13029,68 @@
           "site_id"
         ],
         "title": "TeamOut"
+      },
+      "TelemetryIn": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          },
+          "power_source": {
+            "$ref": "#/components/schemas/PowerSource",
+            "default": "UNKNOWN"
+          },
+          "battery_pct": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Battery Pct"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "title": "TelemetryIn"
+      },
+      "TelemetryOut": {
+        "properties": {
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Received At"
+          },
+          "next_report_within_s": {
+            "type": "integer",
+            "title": "Next Report Within S"
+          }
+        },
+        "type": "object",
+        "required": [
+          "received_at",
+          "next_report_within_s"
+        ],
+        "title": "TelemetryOut"
       },
       "TokenPair": {
         "properties": {

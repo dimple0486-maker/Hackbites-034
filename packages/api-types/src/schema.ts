@@ -676,6 +676,433 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/emergencies/sos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Raise Sos
+         * @description Raise an SOS (TRAPPED, INJURY, ...). Sending the same id again returns the first one with replayed=true.
+         *     Every safety officer and organisation administrator, and the worker's supervisor, is notified at once.
+         */
+        post: operations["raise_sos_api_v1_emergencies_sos_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/emergencies/{emergency_id}/updates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Update Sos */
+        post: operations["update_sos_api_v1_emergencies__emergency_id__updates_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/emergencies/{emergency_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Sos
+         * @description Withdraw your own SOS (for example, you got out). Responders are told.
+         */
+        post: operations["cancel_sos_api_v1_emergencies__emergency_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/emergencies/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Emergencies
+         * @description Your SOS with each responder's reply.
+         */
+        get: operations["my_emergencies_api_v1_emergencies_mine_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/safety/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Alerts
+         * @description Active alerts for your sites and the whole organisation, and those that ended in the last day.
+         */
+        get: operations["my_alerts_api_v1_safety_alerts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/safety/alerts/{alert_id}/responses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answer Alert */
+        post: operations["answer_alert_api_v1_safety_alerts__alert_id__responses_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/safety/heartbeat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Heartbeat
+         * @description Sent by the app every few minutes while its user is on shift. A missing heartbeat raises an alarm.
+         */
+        post: operations["heartbeat_api_v1_safety_heartbeat_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manage/safety-console": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Console
+         * @description Open emergencies, open alarms and active alerts in one request (what the app's console polls).
+         */
+        get: operations["console_api_v1_manage_safety_console_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manage/emergencies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Emergencies */
+        get: operations["list_emergencies_api_v1_manage_emergencies_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manage/emergencies/{emergency_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Emergency */
+        get: operations["get_emergency_api_v1_manage_emergencies__emergency_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manage/emergencies/{emergency_id}/respond": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Respond Emergency
+         * @description Tell the worker their SOS was received and what is happening. The first reply marks it ACKNOWLEDGED;
+         *     send more replies as things change. The worker sees the latest when their phone reaches the server.
+         */
+        post: operations["respond_emergency_api_v1_manage_emergencies__emergency_id__respond_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manage/emergencies/{emergency_id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resolve Emergency */
+        post: operations["resolve_emergency_api_v1_manage_emergencies__emergency_id__resolve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manage/safety-alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Alerts */
+        get: operations["list_alerts_api_v1_manage_safety_alerts_get"];
+        put?: never;
+        /**
+         * Send Alert
+         * @description Send an alert to everyone assigned to a site (or to every site). Set is_evacuation and assembly_point to
+         *     ask each worker to report SAFE or NEED_HELP; follow it on the alert's board.
+         */
+        post: operations["send_alert_api_v1_manage_safety_alerts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manage/safety-alerts/{alert_id}/board": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Alert Board
+         * @description Everyone who had a shift at the site while the alert was active, with their latest answer.
+         *     NEED_HELP first, then no answer. 'unaccounted' counts those on site who have not answered SAFE.
+         */
+        get: operations["alert_board_api_v1_manage_safety_alerts__alert_id__board_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manage/safety-alerts/{alert_id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End Alert */
+        post: operations["end_alert_api_v1_manage_safety_alerts__alert_id__end_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manage/health-alarms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Alarms */
+        get: operations["list_alarms_api_v1_manage_health_alarms_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manage/health-alarms/{alarm_id}/acknowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Acknowledge Alarm
+         * @description Record that you are checking. The alarm stays open until the phone or device reports normally again.
+         */
+        post: operations["acknowledge_alarm_api_v1_manage_health_alarms__alarm_id__acknowledge_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manage/worker-contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Worker Contact
+         * @description Everyone on shift now and when their phone last reported. Out-of-contact first.
+         */
+        get: operations["worker_contact_api_v1_manage_worker_contact_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/monitored-devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Devices */
+        get: operations["list_devices_api_v1_admin_monitored_devices_get"];
+        put?: never;
+        /**
+         * Register Device
+         * @description Register a piece of site equipment whose health should be watched. The token is shown once: configure the
+         *     equipment (or a small script next to it) to POST /devices/telemetry with it every expected_interval_s.
+         */
+        post: operations["register_device_api_v1_admin_monitored_devices_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/monitored-devices/{device_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Device
+         * @description Set active=false to stop watching it (its open alarms clear on the next check).
+         */
+        patch: operations["update_device_api_v1_admin_monitored_devices__device_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/monitored-devices/{device_id}/token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reissue Device Token
+         * @description Replace the device's token (the old one stops working at once).
+         */
+        post: operations["reissue_device_token_api_v1_admin_monitored_devices__device_id__token_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/devices/telemetry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Device Telemetry
+         * @description Called by site equipment, not by people. Authenticate with the X-Device-Token header.
+         *     ok=false raises DEVICE_FAULT and power_source=BATTERY raises DEVICE_ON_BATTERY immediately.
+         */
+        post: operations["device_telemetry_api_v1_devices_telemetry_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/manage/work-orders": {
         parameters: {
             query?: never;
@@ -1489,6 +1916,162 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AlarmAckIn */
+        AlarmAckIn: {
+            /** Note */
+            note: string;
+        };
+        /**
+         * AlarmKind
+         * @enum {string}
+         */
+        AlarmKind: "WORKER_CONTACT_LOST" | "WORKER_LOW_BATTERY" | "DEVICE_OFFLINE" | "DEVICE_FAULT" | "DEVICE_ON_BATTERY";
+        /** AlarmOut */
+        AlarmOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["AlarmKind"];
+            /** Site Id */
+            site_id: string | null;
+            /** Site Name */
+            site_name: string | null;
+            /** Subject Type */
+            subject_type: string;
+            /**
+             * Subject Id
+             * Format: uuid
+             */
+            subject_id: string;
+            /** Subject Name */
+            subject_name: string;
+            /** Message */
+            message: string;
+            /**
+             * Raised At
+             * Format: date-time
+             */
+            raised_at: string;
+            /** Cleared At */
+            cleared_at: string | null;
+            /** Clear Reason */
+            clear_reason: string | null;
+            /** Acknowledged By */
+            acknowledged_by: string | null;
+            /** Acknowledged At */
+            acknowledged_at: string | null;
+            /** Acknowledge Note */
+            acknowledge_note: string | null;
+        };
+        /** AlertBoard */
+        AlertBoard: {
+            alert: components["schemas"]["AlertOut"];
+            /** Rows */
+            rows: components["schemas"]["BoardRow"][];
+            /** Unaccounted */
+            unaccounted: number;
+        };
+        /** AlertCreate */
+        AlertCreate: {
+            /** Site Id */
+            site_id?: string | null;
+            severity: components["schemas"]["AlertSeverity"];
+            /** Title */
+            title: string;
+            /** Body */
+            body: string;
+            /**
+             * Is Evacuation
+             * @default false
+             */
+            is_evacuation: boolean;
+            /** Assembly Point */
+            assembly_point?: string | null;
+        };
+        /** AlertOut */
+        AlertOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Site Id */
+            site_id: string | null;
+            /** Site Name */
+            site_name: string | null;
+            severity: components["schemas"]["AlertSeverity"];
+            /** Is Evacuation */
+            is_evacuation: boolean;
+            /** Title */
+            title: string;
+            /** Body */
+            body: string;
+            /** Assembly Point */
+            assembly_point: string | null;
+            /** Created By */
+            created_by: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Ended At */
+            ended_at: string | null;
+            /** Ended By */
+            ended_by: string | null;
+            /** End Note */
+            end_note: string | null;
+            my_response?: components["schemas"]["MyAlertResponse"] | null;
+            /** Response Counts */
+            response_counts?: {
+                [key: string]: number;
+            } | null;
+        };
+        /** AlertResponseIn */
+        AlertResponseIn: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            status: components["schemas"]["AlertResponseStatus"];
+            /** Note */
+            note?: string | null;
+            /**
+             * @default {
+             *       "source": "NONE"
+             *     }
+             */
+            position: components["schemas"]["PositionIn"];
+            /**
+             * Device Recorded At
+             * Format: date-time
+             */
+            device_recorded_at: string;
+        };
+        /** AlertResponseOut */
+        AlertResponseOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            status: components["schemas"]["AlertResponseStatus"];
+            /** Replayed */
+            replayed: boolean;
+        };
+        /**
+         * AlertResponseStatus
+         * @enum {string}
+         */
+        AlertResponseStatus: "ACKNOWLEDGED" | "SAFE" | "NEED_HELP";
+        /**
+         * AlertSeverity
+         * @enum {string}
+         */
+        AlertSeverity: "INFO" | "WARNING" | "CRITICAL";
         /** AssetCreate */
         AssetCreate: {
             /** Latitude */
@@ -1565,6 +2148,8 @@ export interface components {
             timezone: string;
             /** Is Primary */
             is_primary: boolean;
+            /** Emergency Phone */
+            emergency_phone?: string | null;
         };
         /** AuditOut */
         AuditOut: {
@@ -1613,6 +2198,24 @@ export interface components {
             name: string;
             /** Is Restricted */
             is_restricted: boolean;
+        };
+        /** BoardRow */
+        BoardRow: {
+            worker: components["schemas"]["PersonRef"];
+            /** On Site During Alert */
+            on_site_during_alert: boolean;
+            status: components["schemas"]["AlertResponseStatus"] | null;
+            /** Note */
+            note: string | null;
+            /** Answered At */
+            answered_at: string | null;
+            position_source: components["schemas"]["PositionSource"] | null;
+            /** Latitude */
+            latitude: number | null;
+            /** Longitude */
+            longitude: number | null;
+            /** Last Heartbeat At */
+            last_heartbeat_at: string | null;
         };
         /** Body_publish_map_api_v1_admin_sites__site_id__maps_post */
         Body_publish_map_api_v1_admin_sites__site_id__maps_post: {
@@ -1906,6 +2509,11 @@ export interface components {
             longitude?: number | null;
             status?: components["schemas"]["RecordStatus"] | null;
         };
+        /** CloseIn */
+        CloseIn: {
+            /** Note */
+            note: string;
+        };
         /**
          * ConflictResolution
          * @enum {string}
@@ -1916,6 +2524,35 @@ export interface components {
          * @enum {string}
          */
         ConflictStatus: "OPEN" | "RESOLVED";
+        /** ContactRow */
+        ContactRow: {
+            worker: components["schemas"]["PersonRef"];
+            /**
+             * Site Id
+             * Format: uuid
+             */
+            site_id: string;
+            /** Site Name */
+            site_name: string;
+            /** Shift Status */
+            shift_status: string;
+            /**
+             * Checked In At
+             * Format: date-time
+             */
+            checked_in_at: string;
+            /** Last Heartbeat At */
+            last_heartbeat_at: string | null;
+            /** Battery Level */
+            battery_level: number | null;
+            /** Charging */
+            charging: boolean | null;
+            network: components["schemas"]["NetworkKind"] | null;
+            /** Pending Uploads */
+            pending_uploads: number | null;
+            /** Contact Lost */
+            contact_lost: boolean;
+        };
         /** CurrentShiftOut */
         CurrentShiftOut: {
             shift: components["schemas"]["ShiftOut"] | null;
@@ -2175,6 +2812,24 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** DeviceCreate */
+        DeviceCreate: {
+            /**
+             * Site Id
+             * Format: uuid
+             */
+            site_id: string;
+            /** Name */
+            name: string;
+            kind: components["schemas"]["DeviceKind"];
+            /** Location Note */
+            location_note?: string | null;
+            /**
+             * Expected Interval S
+             * @default 300
+             */
+            expected_interval_s: number;
+        };
         /** DeviceInfo */
         DeviceInfo: {
             /** Device Name */
@@ -2188,6 +2843,165 @@ export interface components {
             /** App Version */
             app_version?: string | null;
         };
+        /**
+         * DeviceKind
+         * @enum {string}
+         */
+        DeviceKind: "RADIO_REPEATER" | "NETWORK_GATEWAY" | "POWER_SUPPLY" | "GAS_DETECTOR" | "VENTILATION" | "CAMERA" | "OTHER";
+        /** DeviceOut */
+        DeviceOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Site Id
+             * Format: uuid
+             */
+            site_id: string;
+            /** Site Name */
+            site_name: string;
+            /** Name */
+            name: string;
+            kind: components["schemas"]["DeviceKind"];
+            /** Location Note */
+            location_note: string | null;
+            /** Expected Interval S */
+            expected_interval_s: number;
+            /** Active */
+            active: boolean;
+            /** Last Seen At */
+            last_seen_at: string | null;
+            /** Last Ok */
+            last_ok: boolean | null;
+            last_power_source: components["schemas"]["PowerSource"] | null;
+            /** Last Battery Pct */
+            last_battery_pct: number | null;
+            /** Last Detail */
+            last_detail: string | null;
+        };
+        /** DeviceTokenOut */
+        DeviceTokenOut: {
+            device: components["schemas"]["DeviceOut"];
+            /** Token */
+            token: string;
+        };
+        /** DeviceUpdate */
+        DeviceUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Location Note */
+            location_note?: string | null;
+            /** Expected Interval S */
+            expected_interval_s?: number | null;
+            /** Active */
+            active?: boolean | null;
+        };
+        /** EmergencyEventOut */
+        EmergencyEventOut: {
+            type: components["schemas"]["EmergencyEventType"];
+            /** Actor */
+            actor: string;
+            /** Note */
+            note: string | null;
+            /** People Count */
+            people_count: number | null;
+            /** Device Recorded At */
+            device_recorded_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * EmergencyEventType
+         * @enum {string}
+         */
+        EmergencyEventType: "RAISED" | "WORKER_UPDATE" | "RESPONSE" | "CANCELLED" | "RESOLVED";
+        /**
+         * EmergencyKind
+         * @enum {string}
+         */
+        EmergencyKind: "TRAPPED" | "INJURY" | "FIRE_SMOKE" | "GAS" | "COLLAPSE" | "OTHER";
+        /** EmergencyOut */
+        EmergencyOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string;
+            kind: components["schemas"]["EmergencyKind"];
+            status: components["schemas"]["EmergencyStatus"];
+            /** People Count */
+            people_count: number;
+            /** Note */
+            note: string | null;
+            worker: components["schemas"]["PersonRef"];
+            /** Site Id */
+            site_id: string | null;
+            /** Site Name */
+            site_name: string | null;
+            /** Site Emergency Phone */
+            site_emergency_phone: string | null;
+            /** Shift Id */
+            shift_id: string | null;
+            /** Checkpoint Code */
+            checkpoint_code: string | null;
+            /** Checkpoint Name */
+            checkpoint_name: string | null;
+            position_source: components["schemas"]["PositionSource"];
+            /** Latitude */
+            latitude: number | null;
+            /** Longitude */
+            longitude: number | null;
+            /** Accuracy M */
+            accuracy_m: number | null;
+            /** Position Recorded At */
+            position_recorded_at: string | null;
+            /**
+             * Device Recorded At
+             * Format: date-time
+             */
+            device_recorded_at: string;
+            /**
+             * Server Received At
+             * Format: date-time
+             */
+            server_received_at: string;
+            /** Device Clock Suspect */
+            device_clock_suspect: boolean;
+            /** Acknowledged By */
+            acknowledged_by: string | null;
+            /** Acknowledged At */
+            acknowledged_at: string | null;
+            /** Response Message */
+            response_message: string | null;
+            /** Closed By */
+            closed_by: string | null;
+            /** Closed At */
+            closed_at: string | null;
+            /** Closing Note */
+            closing_note: string | null;
+            /**
+             * Events
+             * @default []
+             */
+            events: components["schemas"]["EmergencyEventOut"][];
+            /**
+             * Replayed
+             * @default false
+             */
+            replayed: boolean;
+        };
+        /**
+         * EmergencyStatus
+         * @enum {string}
+         */
+        EmergencyStatus: "OPEN" | "ACKNOWLEDGED" | "RESOLVED" | "CANCELLED";
         /** FileOut */
         FileOut: {
             /**
@@ -2217,6 +3031,41 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** HeartbeatIn */
+        HeartbeatIn: {
+            /** Shift Id */
+            shift_id?: string | null;
+            /** Battery Level */
+            battery_level?: number | null;
+            /** Charging */
+            charging?: boolean | null;
+            /** @default UNKNOWN */
+            network: components["schemas"]["NetworkKind"];
+            /**
+             * Pending Uploads
+             * @default 0
+             */
+            pending_uploads: number;
+            /** App Version */
+            app_version?: string | null;
+            /**
+             * Device Recorded At
+             * Format: date-time
+             */
+            device_recorded_at: string;
+        };
+        /** HeartbeatOut */
+        HeartbeatOut: {
+            /**
+             * Server Time
+             * Format: date-time
+             */
+            server_time: string;
+            /** Interval S */
+            interval_s: number;
+            /** Contact Lost After S */
+            contact_lost_after_s: number;
         };
         /** InspectionAssign */
         InspectionAssign: {
@@ -2519,6 +3368,22 @@ export interface components {
             /** Warnings */
             warnings: string[];
         };
+        /** MyAlertResponse */
+        MyAlertResponse: {
+            status: components["schemas"]["AlertResponseStatus"];
+            /** Note */
+            note: string | null;
+            /**
+             * Device Recorded At
+             * Format: date-time
+             */
+            device_recorded_at: string;
+            /**
+             * Server Received At
+             * Format: date-time
+             */
+            server_received_at: string;
+        };
         /** NamedRef */
         NamedRef: {
             /**
@@ -2529,6 +3394,11 @@ export interface components {
             /** Name */
             name: string;
         };
+        /**
+         * NetworkKind
+         * @enum {string}
+         */
+        NetworkKind: "WIFI" | "CELLULAR" | "OTHER" | "UNKNOWN";
         /** NotificationOut */
         NotificationOut: {
             /**
@@ -2628,6 +3498,11 @@ export interface components {
          */
         PositionSource: "NONE" | "GPS" | "PDR" | "CHECKPOINT" | "LAST_KNOWN";
         /**
+         * PowerSource
+         * @enum {string}
+         */
+        PowerSource: "MAINS" | "BATTERY" | "UNKNOWN";
+        /**
          * RecordStatus
          * @enum {string}
          */
@@ -2642,6 +3517,11 @@ export interface components {
             resolution: components["schemas"]["ConflictResolution"];
             /** Note */
             note: string;
+        };
+        /** RespondIn */
+        RespondIn: {
+            /** Message */
+            message: string;
         };
         /** ResponseIn */
         ResponseIn: {
@@ -2731,6 +3611,23 @@ export interface components {
             nodes: number[][];
             /** Edges */
             edges: unknown[][];
+        };
+        /**
+         * SafetyConsole
+         * @description Everything a responder's phone polls in one request.
+         */
+        SafetyConsole: {
+            /**
+             * Server Time
+             * Format: date-time
+             */
+            server_time: string;
+            /** Emergencies */
+            emergencies: components["schemas"]["EmergencyOut"][];
+            /** Alarms */
+            alarms: components["schemas"]["AlarmOut"][];
+            /** Alerts */
+            alerts: components["schemas"]["AlertOut"][];
         };
         /** SessionOut */
         SessionOut: {
@@ -2988,6 +3885,8 @@ export interface components {
             name: string;
             /** Timezone */
             timezone: string;
+            /** Emergency Phone */
+            emergency_phone?: string | null;
         };
         /** SiteMapBundle */
         SiteMapBundle: {
@@ -3077,6 +3976,8 @@ export interface components {
             name: string;
             /** Timezone */
             timezone: string;
+            /** Emergency Phone */
+            emergency_phone: string | null;
             status: components["schemas"]["RecordStatus"];
             /**
              * Created At
@@ -3104,6 +4005,8 @@ export interface components {
             name?: string | null;
             /** Timezone */
             timezone?: string | null;
+            /** Emergency Phone */
+            emergency_phone?: string | null;
             status?: components["schemas"]["RecordStatus"] | null;
         };
         /** SiteZoneOut */
@@ -3121,6 +4024,74 @@ export interface components {
             is_restricted: boolean;
             /** Authorised */
             authorised: boolean;
+        };
+        /** SosCancelIn */
+        SosCancelIn: {
+            /**
+             * Event Id
+             * Format: uuid
+             */
+            event_id: string;
+            /** Note */
+            note: string;
+            /**
+             * Device Recorded At
+             * Format: date-time
+             */
+            device_recorded_at: string;
+        };
+        /**
+         * SosIn
+         * @description Sent by the phone, possibly long after it was raised (it waits in the phone's queue while offline).
+         */
+        SosIn: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["EmergencyKind"];
+            /**
+             * People Count
+             * @default 1
+             */
+            people_count: number;
+            /** Note */
+            note?: string | null;
+            /** Site Id */
+            site_id?: string | null;
+            /** Shift Id */
+            shift_id?: string | null;
+            /** Checkpoint Id */
+            checkpoint_id?: string | null;
+            /**
+             * @default {
+             *       "source": "NONE"
+             *     }
+             */
+            position: components["schemas"]["PositionIn"];
+            /**
+             * Device Recorded At
+             * Format: date-time
+             */
+            device_recorded_at: string;
+        };
+        /** SosUpdateIn */
+        SosUpdateIn: {
+            /**
+             * Event Id
+             * Format: uuid
+             */
+            event_id: string;
+            /** Note */
+            note?: string | null;
+            /** People Count */
+            people_count?: number | null;
+            /**
+             * Device Recorded At
+             * Format: date-time
+             */
+            device_recorded_at: string;
         };
         /** SyncConflictOut */
         SyncConflictOut: {
@@ -3200,6 +4171,27 @@ export interface components {
             department_id: string | null;
             /** Site Id */
             site_id: string | null;
+        };
+        /** TelemetryIn */
+        TelemetryIn: {
+            /** Ok */
+            ok: boolean;
+            /** @default UNKNOWN */
+            power_source: components["schemas"]["PowerSource"];
+            /** Battery Pct */
+            battery_pct?: number | null;
+            /** Detail */
+            detail?: string | null;
+        };
+        /** TelemetryOut */
+        TelemetryOut: {
+            /**
+             * Received At
+             * Format: date-time
+             */
+            received_at: string;
+            /** Next Report Within S */
+            next_report_within_s: number;
         };
         /** TokenPair */
         TokenPair: {
@@ -4663,6 +5655,775 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SyncConflictOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    raise_sos_api_v1_emergencies_sos_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SosIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmergencyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_sos_api_v1_emergencies__emergency_id__updates_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                emergency_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SosUpdateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmergencyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_sos_api_v1_emergencies__emergency_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                emergency_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SosCancelIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmergencyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_emergencies_api_v1_emergencies_mine_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmergencyOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_alerts_api_v1_safety_alerts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertOut"][];
+                };
+            };
+        };
+    };
+    answer_alert_api_v1_safety_alerts__alert_id__responses_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alert_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AlertResponseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertResponseOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    heartbeat_api_v1_safety_heartbeat_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HeartbeatIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HeartbeatOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    console_api_v1_manage_safety_console_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SafetyConsole"];
+                };
+            };
+        };
+    };
+    list_emergencies_api_v1_manage_emergencies_get: {
+        parameters: {
+            query?: {
+                active?: boolean;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmergencyOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_emergency_api_v1_manage_emergencies__emergency_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                emergency_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmergencyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    respond_emergency_api_v1_manage_emergencies__emergency_id__respond_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                emergency_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RespondIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmergencyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resolve_emergency_api_v1_manage_emergencies__emergency_id__resolve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                emergency_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CloseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmergencyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_alerts_api_v1_manage_safety_alerts_get: {
+        parameters: {
+            query?: {
+                active?: boolean;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_alert_api_v1_manage_safety_alerts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AlertCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    alert_board_api_v1_manage_safety_alerts__alert_id__board_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alert_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertBoard"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    end_alert_api_v1_manage_safety_alerts__alert_id__end_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alert_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CloseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_alarms_api_v1_manage_health_alarms_get: {
+        parameters: {
+            query?: {
+                open?: boolean;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlarmOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    acknowledge_alarm_api_v1_manage_health_alarms__alarm_id__acknowledge_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alarm_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AlarmAckIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlarmOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    worker_contact_api_v1_manage_worker_contact_get: {
+        parameters: {
+            query?: {
+                site_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContactRow"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_devices_api_v1_admin_monitored_devices_get: {
+        parameters: {
+            query?: {
+                site_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    register_device_api_v1_admin_monitored_devices_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceTokenOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_device_api_v1_admin_monitored_devices__device_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                device_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reissue_device_token_api_v1_admin_monitored_devices__device_id__token_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                device_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceTokenOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    device_telemetry_api_v1_devices_telemetry_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-device-token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TelemetryIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TelemetryOut"];
                 };
             };
             /** @description Validation Error */

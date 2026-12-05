@@ -30,6 +30,7 @@ class AssignedSite(BaseModel):
     name: str
     timezone: str
     is_primary: bool
+    emergency_phone: str | None = None  # the site's emergency line, for calls and texts when offline
 
 
 class AuthorisedZone(BaseModel):

@@ -9,6 +9,9 @@ from app.schemas.common import ORM, Code, EmployeeId, Name
 from app.schemas.worker import AssignedSite, AuthorisedZone, NamedRef, PersonRef
 
 TimezoneName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=64)]
+# Digits with optional leading +, spaces, brackets and dashes; short site numbers (e.g. 112, an extension) allowed.
+# An empty string clears the number.
+EmergencyPhone = Annotated[str, StringConstraints(strip_whitespace=True, max_length=32, pattern=r"^(\+?[0-9][0-9 ()-]{1,30})?$")]
 
 
 def _check_tz(v: str) -> str:
@@ -27,6 +30,7 @@ class SiteCreate(BaseModel):
     code: Code
     name: Name
     timezone: TimezoneName
+    emergency_phone: EmergencyPhone | None = None
 
     _tz = field_validator("timezone")(_check_tz)
 
@@ -34,6 +38,7 @@ class SiteCreate(BaseModel):
 class SiteUpdate(BaseModel):
     name: Name | None = None
     timezone: TimezoneName | None = None
+    emergency_phone: EmergencyPhone | None = None  # "" removes it
     status: RecordStatus | None = None
 
     @field_validator("timezone")
@@ -47,6 +52,7 @@ class SiteOut(ORM):
     code: str
     name: str
     timezone: str
+    emergency_phone: str | None
     status: RecordStatus
     created_at: datetime
 
