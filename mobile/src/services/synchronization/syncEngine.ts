@@ -13,11 +13,12 @@ import { create } from 'zustand';
 
 import { apiRequest } from '@/api/client';
 import { ApiError, CONNECTIVITY_MESSAGE } from '@/api/errors';
-import { saveConfirmedShift, saveConfirmedWorkOrder } from '@/api/operations';
+import { saveConfirmedDefect, saveConfirmedInspection, saveConfirmedShift, saveConfirmedWorkOrder } from '@/api/operations';
 import { queryClient } from '@/api/queryClient';
-import type { ShiftEventResult, WorkOrderActionResult } from '@/api/types';
+import type { DefectResult, InspectionResult, ShiftEventResult, WorkOrderActionResult } from '@/api/types';
 import { meta, outbox, type OutboxRow } from '@/database/repositories';
 import { useConnectivity } from '@/services/connectivity';
+import { uploadForm } from '@/services/photos';
 import { useSession } from '@/store/session';
 
 export type ProblemStatus = 'RETRY_REQUIRED' | 'FAILED' | 'CONFLICT_REQUIRES_REVIEW';
@@ -44,28 +45,60 @@ export function classifyError(e: unknown): Verdict {
   return { status: 'FAILED', message: fieldText ? `${e.message} ${fieldText}` : e.message, stop: false };
 }
 
+function needEntity(row: OutboxRow): string {
+  if (!row.entity_id) {
+    throw new ApiError({ kind: 'http', status: 400, code: 'BAD_RECORD', message: 'The record is incomplete.' });
+  }
+  return encodeURIComponent(row.entity_id);
+}
+
 async function send(row: OutboxRow, userId: string): Promise<void> {
   const body = JSON.parse(row.payload) as Record<string, unknown>;
-  if (row.event_type.startsWith('SHIFT_')) {
-    const res = await apiRequest<ShiftEventResult>('/shifts/events', { method: 'POST', body });
-    await saveConfirmedShift(userId, res.shift);
-    return;
+  const post = <T>(path: string, method: 'POST' | 'PUT' = 'POST') => apiRequest<T>(path, { method, body });
+  switch (row.event_type) {
+    case 'SHIFT_CHECK_IN':
+    case 'SHIFT_BREAK_STARTED':
+    case 'SHIFT_BREAK_ENDED':
+    case 'SHIFT_CHECK_OUT': {
+      const res = await post<ShiftEventResult>('/shifts/events');
+      await saveConfirmedShift(userId, res.shift);
+      return;
+    }
+    case 'WORK_ORDER_STARTED':
+    case 'WORK_ORDER_UPDATED': {
+      const res = await post<WorkOrderActionResult>(`/work-orders/${needEntity(row)}/actions`);
+      await saveConfirmedWorkOrder(userId, res.work_order);
+      return;
+    }
+    case 'FILE_UPLOADED': {
+      const form = await uploadForm(row.entity_id ?? row.id, row.device_recorded_at);
+      await apiRequest('/files', { method: 'POST', body: form, timeoutMs: 60_000 });
+      return;
+    }
+    case 'INSPECTION_STARTED':
+    case 'INSPECTION_SAVED':
+    case 'INSPECTION_COMPLETED': {
+      const path =
+        row.event_type === 'INSPECTION_STARTED'
+          ? '/inspections'
+          : `/inspections/${needEntity(row)}/${row.event_type === 'INSPECTION_SAVED' ? 'draft' : 'submit'}`;
+      const res = await post<InspectionResult>(path, row.event_type === 'INSPECTION_SAVED' ? 'PUT' : 'POST');
+      await saveConfirmedInspection(userId, res.inspection);
+      return;
+    }
+    case 'DEFECT_REPORTED': {
+      const res = await post<DefectResult>('/defects');
+      await saveConfirmedDefect(userId, res.defect);
+      return;
+    }
+    default:
+      throw new ApiError({
+        kind: 'http',
+        status: 400,
+        code: 'UNSUPPORTED_RECORD',
+        message: 'This version of the app cannot upload this kind of record.',
+      });
   }
-  if (row.event_type === 'WORK_ORDER_STARTED' || row.event_type === 'WORK_ORDER_UPDATED') {
-    if (!row.entity_id) throw new ApiError({ kind: 'http', status: 400, code: 'BAD_RECORD', message: 'The record has no work order.' });
-    const res = await apiRequest<WorkOrderActionResult>(
-      `/work-orders/${encodeURIComponent(row.entity_id)}/actions`,
-      { method: 'POST', body },
-    );
-    await saveConfirmedWorkOrder(userId, res.work_order);
-    return;
-  }
-  throw new ApiError({
-    kind: 'http',
-    status: 400,
-    code: 'UNSUPPORTED_RECORD',
-    message: 'This version of the app cannot upload this kind of record.',
-  });
 }
 
 // --- run state, shown in the sync centre --------------------------------------------------------

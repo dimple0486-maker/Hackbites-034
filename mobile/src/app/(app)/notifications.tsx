@@ -33,6 +33,10 @@ export default function NotificationsScreen() {
     if (!n.read_at) void api.markNotificationRead(n.id).then(refresh, () => undefined);
     if (n.entity_type === 'work_order' && n.entity_id) {
       router.push({ pathname: '/work-order/[id]', params: { id: n.entity_id } });
+    } else if (n.entity_type === 'inspection' && n.entity_id) {
+      router.push({ pathname: '/inspection/[id]', params: { id: n.entity_id } });
+    } else if (n.entity_type === 'defect' && n.entity_id) {
+      router.push({ pathname: '/defect/[id]', params: { id: n.entity_id } });
     } else if (n.entity_type === 'shift_assignment') {
       router.push('/');
     }
@@ -72,7 +76,7 @@ export default function NotificationsScreen() {
             <EmptyState
               icon={<BellOff color={colors.textMuted} size={28} />}
               title="No notifications"
-              message="You will be notified here when work is assigned to you, reviewed or changed, and when shifts are planned for you."
+              message="You will be notified here when work or inspections are assigned to you or reviewed, when your defect reports are followed up, and when shifts are planned for you."
             />
           ) : (
             page?.data.map((n) => (

@@ -13,6 +13,7 @@ dependencies = [
     "pydantic-settings>=2.6",
     "argon2-cffi>=23.1",
     "pyjwt>=2.10",
+    "python-multipart>=0.0.20",  # photo uploads
     "tzdata>=2024.2",  # IANA time zones; Windows has no system database
 ]
 

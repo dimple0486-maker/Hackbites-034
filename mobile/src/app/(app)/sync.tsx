@@ -126,5 +126,12 @@ function recordLabel(eventType: string, payload: string): string {
       return 'Work order update';
     }
   }
-  return eventType;
+  const OTHER: Record<string, string> = {
+    FILE_UPLOADED: 'Photo',
+    INSPECTION_STARTED: 'Inspection started',
+    INSPECTION_SAVED: 'Inspection progress',
+    INSPECTION_COMPLETED: 'Inspection submitted',
+    DEFECT_REPORTED: 'Defect report',
+  };
+  return OTHER[eventType] ?? eventType;
 }

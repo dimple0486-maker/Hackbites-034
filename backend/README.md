@@ -25,7 +25,30 @@ Offline rules: the client's event id is the idempotency key (a replay returns `r
 time is stored as sent next to `server_received_at`; a work-order action based on an old `version` that
 no longer applies returns `409 CONFLICT`. A shift's id is its check-in event id.
 
-Not built yet: inspections, defects, files, maps, positioning, safety. Those arrive in later phases.
+### Phase 6 — inspections, defects, evidence files
+
+| Area | Endpoints |
+|---|---|
+| Inspections (worker) | `GET /checklist-templates`, `GET /inspections/assigned?group=open\|submitted\|closed`, `GET /inspections/{id}`, `POST /inspections` (start one yourself), `PUT /inspections/{id}/draft`, `POST /inspections/{id}/submit` |
+| Defects (worker) | `GET /defects/options` (categories, severity levels), `POST /defects`, `GET /defects/my-reports`, `GET /defects/{id}` |
+| Files | `POST /files` (multipart: `id`, `sha256`, `file`, `device_recorded_at`), `GET /files/{id}` |
+| Review (SUPERVISOR, ORG_ADMIN) | `/manage/inspections` (assign, list, detail, review: accept / return / cancel). Inspectors cannot review their own inspection. |
+| Defect follow-up (SUPERVISOR, ORG_ADMIN, SAFETY_OFFICER) | `/manage/defects` (list, detail, `POST {id}/status`: acknowledge, assign action, resolve, close, reject) |
+| Configuration (ORG_ADMIN) | `/admin/checklist-templates` (versions are immutable; editing creates a new version), `/admin/defect-categories`, `/admin/severity-levels` |
+
+Nothing is preconfigured: until an administrator creates checklists, defect categories and severity
+levels, workers cannot start inspections or report defects, and the app says so. Checklist answers
+are never defaulted; submitting requires every item answered (and a note where the checklist requires
+one), otherwise `400 INSPECTION_INCOMPLETE` lists the items. Severity levels marked
+`requires_immediate_action` notify every safety officer as well as the reporter's supervisor.
+
+**Files:** JPEG and PNG only, detected from the content (not the file name), at most
+`NAVISYNC_MAX_UPLOAD_BYTES` (default 10 MiB). The client sends the SHA-256 and the server rejects a
+mismatch. Files are stored under `NAVISYNC_FILE_STORAGE_DIR` (default `storage/files`, git-ignored)
+and only the uploader, supervisors, administrators and safety officers of the same organisation can
+download them. Back that folder up together with the database.
+
+Not built yet: maps, positioning, safety. Those arrive in later phases.
 
 ## Setup (Windows, PowerShell)
 
@@ -58,7 +81,10 @@ copy .env.example .env      # then fill in the password and a JWT secret:
 Open `http://localhost:8000/docs`, sign in through `POST /api/v1/auth/login`, copy `access_token`,
 click **Authorize** and paste it. Then use the `/admin/*` endpoints to add sites, zones, departments,
 teams and workers. Creating a worker returns their temporary password once; give it to them in person.
-Supervisors sign in the same way and use `/manage/*` to create work orders and plan shifts.
+Supervisors sign in the same way and use `/manage/*` to create work orders, plan shifts, assign and
+review inspections, and follow up defect reports. Before inspections and defect reporting can be
+used, an administrator must create at least one checklist template and the organisation's defect
+categories and severity levels under `/admin/*`.
 
 The interactive docs are disabled when `NAVISYNC_ENVIRONMENT=production`.
 

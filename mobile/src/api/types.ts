@@ -33,3 +33,26 @@ export type WorkOrderActionIn = S['WorkOrderActionIn'];
 export type WorkOrderActionResult = S['WorkOrderActionResult'];
 export type NotificationOut = S['NotificationOut'];
 export type NotificationPage = S['NotificationPage'];
+
+// Phase 6: inspections, defects, files
+export type ChecklistItem = S['ChecklistItem'];
+export type ChecklistTemplateOut = S['ChecklistTemplateOut'];
+export type InspectionOut = S['InspectionOut'];
+export type InspectionDetailOut = S['InspectionDetailOut'];
+export type InspectionStatus = S['InspectionStatus'];
+export type InspectionCreate = S['InspectionCreate'];
+export type InspectionSaveIn = S['InspectionSaveIn'];
+export type InspectionSubmitIn = S['InspectionSubmitIn'];
+export type InspectionResult = S['InspectionResult'];
+export type ResponseIn = S['ResponseIn'];
+export type ResponseOut = S['ResponseOut'];
+export type ResponseValue = S['ResponseValue'];
+export type DefectOptions = S['DefectOptions'];
+export type DefectCategoryOut = S['DefectCategoryOut'];
+export type SeverityLevelOut = S['SeverityLevelOut'];
+export type DefectCreate = S['DefectCreate'];
+export type DefectOut = S['DefectOut'];
+export type DefectDetailOut = S['DefectDetailOut'];
+export type DefectResult = S['DefectResult'];
+export type DefectStatus = S['DefectStatus'];
+export type FileResult = S['FileResult'];

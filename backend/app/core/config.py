@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     login_max_failures: int = Field(default=5, ge=3, le=20)
     login_lockout_minutes: int = Field(default=15, ge=1, le=1440)
     cors_origins: list[str] = []
+    # Uploaded evidence (photos). A local directory for now; keep it out of OneDrive and back it up.
+    file_storage_dir: str = "storage/files"
+    max_upload_bytes: int = Field(default=10 * 1024 * 1024, ge=100 * 1024, le=50 * 1024 * 1024)
 
     @field_validator("jwt_secret")
     @classmethod

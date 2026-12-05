@@ -36,6 +36,14 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 160
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "NAVI-SYNC uses the camera only when you choose to photograph a defect or inspection item as evidence.",
+          "photosPermission": false,
+          "microphonePermission": false
+        }
       ]
     ]
   }

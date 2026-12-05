@@ -11,7 +11,6 @@ from datetime import datetime
 
 from fastapi import Request
 from sqlalchemy import select
-from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -22,7 +21,6 @@ from app.core.security import utcnow
 from app.models import (
     TERMINAL_STATUSES,
     NotificationCategory,
-    OrgCounter,
     RecordStatus,
     Role,
     Site,
@@ -47,7 +45,7 @@ from app.schemas.operations import (
 )
 from app.schemas.worker import PersonRef
 from app.services import audit
-from app.services.common import check_device_time
+from app.services.common import check_device_time, next_number
 from app.services.notifications import notify
 
 S = WorkOrderStatus
@@ -150,14 +148,7 @@ def _stamp(wo: WorkOrder, status: WorkOrderStatus, at: datetime) -> None:
 
 
 async def _next_number(db: AsyncSession, org_id: uuid.UUID) -> str:
-    stmt = (
-        pg_insert(OrgCounter)
-        .values(organisation_id=org_id, name="work_order", value=1)
-        .on_conflict_do_update(index_elements=["organisation_id", "name"], set_={"value": OrgCounter.value + 1})
-        .returning(OrgCounter.value)
-    )
-    n = await db.scalar(stmt)
-    return f"WO-{n:06d}"
+    return await next_number(db, org_id, "work_order", "WO")
 
 
 async def _active_user_in_org(db: AsyncSession, user_id: uuid.UUID, org_id: uuid.UUID, field: str) -> User:

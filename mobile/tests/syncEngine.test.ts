@@ -7,7 +7,13 @@ import { useSession } from '@/store/session';
 import { networkError } from './helpers';
 
 jest.mock('@/api/client', () => ({ apiRequest: jest.fn() }));
-jest.mock('@/api/operations', () => ({ saveConfirmedShift: jest.fn(), saveConfirmedWorkOrder: jest.fn() }));
+jest.mock('@/api/operations', () => ({
+  saveConfirmedShift: jest.fn(),
+  saveConfirmedWorkOrder: jest.fn(),
+  saveConfirmedInspection: jest.fn(),
+  saveConfirmedDefect: jest.fn(),
+}));
+jest.mock('@/services/photos', () => ({ uploadForm: jest.fn(async () => 'FORM') }));
 jest.mock('@/api/queryClient', () => ({ queryClient: { invalidateQueries: jest.fn() } }));
 jest.mock('@/services/connectivity', () => ({ useConnectivity: { subscribe: jest.fn(() => () => undefined) } }));
 jest.mock('@/database/repositories', () => ({
@@ -110,6 +116,37 @@ describe('syncNow', () => {
     expect(r.synced).toBe(1);
     expect(ob.markProblem).toHaveBeenCalledWith('a', 'CONFLICT_REQUIRES_REVIEW', 'Changed meanwhile');
     expect(ob.markSynced).toHaveBeenCalledWith('b');
+  });
+
+  it('uploads photos as multipart, then inspections and defects to their own endpoints', async () => {
+    ob.sendable.mockResolvedValue([
+      row('f1', 'FILE_UPLOADED', 'f1'),
+      row('i0', 'INSPECTION_STARTED', 'ins1'),
+      row('i1', 'INSPECTION_SAVED', 'ins1'),
+      row('i2', 'INSPECTION_COMPLETED', 'ins1'),
+      row('d1', 'DEFECT_REPORTED', 'd1'),
+    ]);
+    req.mockResolvedValue({ inspection: { id: 'ins1' }, defect: { id: 'd1' }, file: {} });
+    const r = await syncNow();
+    expect(r.synced).toBe(5);
+    expect(req.mock.calls.map((c) => [c[0], (c[1] as { method: string }).method])).toEqual([
+      ['/files', 'POST'],
+      ['/inspections', 'POST'],
+      ['/inspections/ins1/draft', 'PUT'],
+      ['/inspections/ins1/submit', 'POST'],
+      ['/defects', 'POST'],
+    ]);
+    expect((req.mock.calls[0]![1] as { body: unknown }).body).toBe('FORM');
+  });
+
+  it('marks a photo that is missing from the device as failed and carries on', async () => {
+    const { uploadForm } = jest.requireMock('@/services/photos') as { uploadForm: jest.Mock };
+    uploadForm.mockRejectedValueOnce(http(400, 'FILE_MISSING', 'This photo is no longer stored on this device.'));
+    ob.sendable.mockResolvedValue([row('f1', 'FILE_UPLOADED', 'f1'), row('s1', 'SHIFT_CHECK_IN')]);
+    req.mockResolvedValue({ shift: {} });
+    await syncNow();
+    expect(ob.markProblem).toHaveBeenCalledWith('f1', 'FAILED', expect.stringContaining('no longer stored'));
+    expect(ob.markSynced).toHaveBeenCalledWith('s1');
   });
 
   it('does not upload records it cannot route', async () => {

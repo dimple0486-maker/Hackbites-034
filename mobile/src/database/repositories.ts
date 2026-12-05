@@ -116,10 +116,11 @@ const UNSYNCED: SyncStatus[] = ['PENDING', 'UPLOADING', 'RETRY_REQUIRED', 'FAILE
 const inList = (xs: string[]) => xs.map((x) => `'${x}'`).join(', ');
 
 export const outbox = {
-  async enqueue(e: NewOutboxEvent): Promise<void> {
+  /** Add a record. With ifAbsent, a record whose id is already queued is left as it is. */
+  async enqueue(e: NewOutboxEvent, opts: { ifAbsent?: boolean } = {}): Promise<void> {
     const db = await getDb();
     await db.runAsync(
-      `INSERT INTO outbox (id, worker_id, site_id, entity_id, event_type, payload, device_recorded_at, created_at)
+      `INSERT ${opts.ifAbsent ? 'OR IGNORE ' : ''}INTO outbox (id, worker_id, site_id, entity_id, event_type, payload, device_recorded_at, created_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       e.id,
       e.workerId,
@@ -146,6 +147,11 @@ export const outbox = {
     const sql = `SELECT * FROM outbox WHERE worker_id = ? AND sync_status IN (${inList(UNSYNCED)})
                  ${entityId ? 'AND entity_id = ?' : ''} ORDER BY created_at, rowid`;
     return entityId ? db.getAllAsync<OutboxRow>(sql, workerId, entityId) : db.getAllAsync<OutboxRow>(sql, workerId);
+  },
+
+  async get(id: string): Promise<OutboxRow | null> {
+    const db = await getDb();
+    return db.getFirstAsync<OutboxRow>('SELECT * FROM outbox WHERE id = ?', id);
   },
 
   async recent(workerId: string, limit = 50): Promise<OutboxRow[]> {
@@ -202,3 +208,83 @@ export const outbox = {
 export function unsyncedTotal(c: OutboxCounts): number {
   return c.PENDING + c.UPLOADING + c.FAILED + c.RETRY_REQUIRED + c.CONFLICT_REQUIRES_REVIEW;
 }
+
+// --- photos taken on this device ----------------------------------------------------------------
+
+export type LocalFile = {
+  id: string;
+  worker_id: string;
+  path: string;
+  mime_type: string;
+  size_bytes: number;
+  sha256: string;
+  created_at: string;
+};
+
+export const localFiles = {
+  async add(f: LocalFile): Promise<void> {
+    const db = await getDb();
+    await db.runAsync(
+      'INSERT INTO local_files (id, worker_id, path, mime_type, size_bytes, sha256, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      f.id, f.worker_id, f.path, f.mime_type, f.size_bytes, f.sha256, f.created_at,
+    );
+  },
+  async get(id: string): Promise<LocalFile | null> {
+    const db = await getDb();
+    return db.getFirstAsync<LocalFile>('SELECT * FROM local_files WHERE id = ?', id);
+  },
+  async many(ids: string[]): Promise<LocalFile[]> {
+    if (ids.length === 0) return [];
+    const db = await getDb();
+    return db.getAllAsync<LocalFile>(`SELECT * FROM local_files WHERE id IN (${ids.map(() => '?').join(', ')})`, ...ids);
+  },
+  async remove(id: string): Promise<void> {
+    const db = await getDb();
+    await db.runAsync('DELETE FROM local_files WHERE id = ?', id);
+  },
+};
+
+// --- inspections started on this device and unsaved answers --------------------------------------
+
+export const localInspections = {
+  async save<T>(id: string, workerId: string, data: T): Promise<void> {
+    const db = await getDb();
+    await db.runAsync(
+      'INSERT OR REPLACE INTO local_inspections (id, worker_id, data, created_at) VALUES (?, ?, ?, ?)',
+      id, workerId, JSON.stringify(data), new Date().toISOString(),
+    );
+  },
+  async get<T>(id: string): Promise<{ data: T; createdAt: string } | null> {
+    const db = await getDb();
+    const row = await db.getFirstAsync<{ data: string; created_at: string }>(
+      'SELECT data, created_at FROM local_inspections WHERE id = ?', id);
+    return row ? { data: JSON.parse(row.data) as T, createdAt: row.created_at } : null;
+  },
+  async list<T>(workerId: string): Promise<{ id: string; data: T; createdAt: string }[]> {
+    const db = await getDb();
+    const rows = await db.getAllAsync<{ id: string; data: string; created_at: string }>(
+      'SELECT id, data, created_at FROM local_inspections WHERE worker_id = ? ORDER BY created_at DESC', workerId);
+    return rows.map((r) => ({ id: r.id, data: JSON.parse(r.data) as T, createdAt: r.created_at }));
+  },
+};
+
+export const inspectionDrafts = {
+  async get<T>(inspectionId: string): Promise<{ data: T; updatedAt: string } | null> {
+    const db = await getDb();
+    const row = await db.getFirstAsync<{ data: string; updated_at: string }>(
+      'SELECT data, updated_at FROM inspection_drafts WHERE inspection_id = ?', inspectionId);
+    return row ? { data: JSON.parse(row.data) as T, updatedAt: row.updated_at } : null;
+  },
+  async set(inspectionId: string, workerId: string, data: unknown): Promise<void> {
+    const db = await getDb();
+    await db.runAsync(
+      `INSERT INTO inspection_drafts (inspection_id, worker_id, data, updated_at) VALUES (?, ?, ?, ?)
+       ON CONFLICT(inspection_id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at`,
+      inspectionId, workerId, JSON.stringify(data), new Date().toISOString(),
+    );
+  },
+  async clear(inspectionId: string): Promise<void> {
+    const db = await getDb();
+    await db.runAsync('DELETE FROM inspection_drafts WHERE inspection_id = ?', inspectionId);
+  },
+};

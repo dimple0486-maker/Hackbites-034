@@ -328,6 +328,235 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/checklist-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Available Templates
+         * @description Checklists the worker can start an inspection with. Empty until an administrator publishes one.
+         */
+        get: operations["available_templates_api_v1_checklist_templates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inspections/assigned": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Inspections */
+        get: operations["my_inspections_api_v1_inspections_assigned_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inspections/{inspection_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Inspection */
+        get: operations["get_inspection_api_v1_inspections__inspection_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inspections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start
+         * @description Start an inspection on the device. The id is generated on the device; resending it is harmless.
+         */
+        post: operations["start_api_v1_inspections_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inspections/{inspection_id}/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save Draft
+         * @description Save answers so far. Only the items sent are changed; a null value clears an answer.
+         */
+        put: operations["save_draft_api_v1_inspections__inspection_id__draft_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inspections/{inspection_id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit
+         * @description Save the final answers and submit. Refused if any item is unanswered.
+         */
+        post: operations["submit_api_v1_inspections__inspection_id__submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/defects/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Options
+         * @description Categories and severity levels configured by the organisation (empty until configured).
+         */
+        get: operations["options_api_v1_defects_options_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/defects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Report
+         * @description Report a defect. The id is generated on the device; resending it is harmless.
+         *     Photos must be uploaded with POST /files first and listed in file_ids.
+         */
+        post: operations["report_api_v1_defects_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/defects/my-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Reports */
+        get: operations["my_reports_api_v1_defects_my_reports_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/defects/{defect_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Defect */
+        get: operations["get_defect_api_v1_defects__defect_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload
+         * @description Upload a photo before the record that uses it. Type (from the content), size and checksum are verified.
+         */
+        post: operations["upload_api_v1_files_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/files/{file_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download
+         * @description The uploader, supervisors, administrators and safety officers of the organisation can open a file.
+         */
+        get: operations["download_api_v1_files__file_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/manage/work-orders": {
         parameters: {
             query?: never;
@@ -433,6 +662,118 @@ export interface paths {
         get: operations["shifts_api_v1_manage_shifts_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manage/inspections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Inspections */
+        get: operations["list_inspections_api_v1_manage_inspections_get"];
+        put?: never;
+        /**
+         * Assign
+         * @description Assign an inspection using the checklist's current version.
+         */
+        post: operations["assign_api_v1_manage_inspections_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manage/inspections/{inspection_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Inspection */
+        get: operations["get_inspection_api_v1_manage_inspections__inspection_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manage/inspections/{inspection_id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Review Inspection
+         * @description accept | return (note required) | cancel (note required).
+         */
+        post: operations["review_inspection_api_v1_manage_inspections__inspection_id__review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manage/defects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Defects */
+        get: operations["list_defects_api_v1_manage_defects_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manage/defects/{defect_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Defect */
+        get: operations["get_defect_api_v1_manage_defects__defect_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manage/defects/{defect_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Status
+         * @description Move a defect on. REJECTED and RESOLVED need a note; ACTION_ASSIGNED needs action_owner_id.
+         */
+        post: operations["set_status_api_v1_manage_defects__defect_id__status_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -666,6 +1007,135 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/checklist-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Templates */
+        get: operations["list_templates_api_v1_admin_checklist_templates_get"];
+        put?: never;
+        /**
+         * Create Template
+         * @description Create a checklist and publish its first version.
+         */
+        post: operations["create_template_api_v1_admin_checklist_templates_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/checklist-templates/{template_id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Versions */
+        get: operations["list_versions_api_v1_admin_checklist_templates__template_id__versions_get"];
+        put?: never;
+        /**
+         * Publish Version
+         * @description Publish new items. Inspections already started keep the version they were started with.
+         */
+        post: operations["publish_version_api_v1_admin_checklist_templates__template_id__versions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/checklist-templates/{template_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Template */
+        patch: operations["update_template_api_v1_admin_checklist_templates__template_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/defect-categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Categories */
+        get: operations["list_categories_api_v1_admin_defect_categories_get"];
+        put?: never;
+        /** Create Category */
+        post: operations["create_category_api_v1_admin_defect_categories_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/defect-categories/{category_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Category */
+        patch: operations["update_category_api_v1_admin_defect_categories__category_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/severity-levels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Severity */
+        get: operations["list_severity_api_v1_admin_severity_levels_get"];
+        put?: never;
+        /** Create Severity */
+        post: operations["create_severity_api_v1_admin_severity_levels_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/severity-levels/{level_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Severity */
+        patch: operations["update_severity_api_v1_admin_severity_levels__level_id__patch"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -734,6 +1204,28 @@ export interface components {
             /** Is Restricted */
             is_restricted: boolean;
         };
+        /** Body_upload_api_v1_files_post */
+        Body_upload_api_v1_files_post: {
+            /**
+             * Id
+             * Format: uuid
+             * @description Generated on the device; resending the same file is harmless.
+             */
+            id: string;
+            /**
+             * Sha256
+             * @description SHA-256 of the file, hex.
+             */
+            sha256: string;
+            /**
+             * File
+             * Format: binary
+             * @description JPEG or PNG photo.
+             */
+            file: string;
+            /** Device Recorded At */
+            device_recorded_at?: string | null;
+        };
         /** ChangePasswordRequest */
         ChangePasswordRequest: {
             /** Current Password */
@@ -741,9 +1233,328 @@ export interface components {
             /** New Password */
             new_password: string;
         };
+        /** ChecklistItem */
+        ChecklistItem: {
+            /** Key */
+            key: string;
+            /** Text */
+            text: string;
+            /** Guidance */
+            guidance?: string | null;
+            /**
+             * Note Required If Non Compliant
+             * @default true
+             */
+            note_required_if_non_compliant: boolean;
+            /**
+             * Allow Not Applicable
+             * @default true
+             */
+            allow_not_applicable: boolean;
+        };
+        /** ChecklistItems */
+        ChecklistItems: {
+            /** Items */
+            items: components["schemas"]["ChecklistItem"][];
+        };
+        /** ChecklistTemplateCreate */
+        ChecklistTemplateCreate: {
+            /** Items */
+            items: components["schemas"]["ChecklistItem"][];
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description?: string | null;
+        };
+        /**
+         * ChecklistTemplateOut
+         * @description A template with its current version (null if none has been published).
+         */
+        ChecklistTemplateOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string | null;
+            status: components["schemas"]["RecordStatus"];
+            current: components["schemas"]["ChecklistVersionOut"] | null;
+        };
+        /** ChecklistTemplateUpdate */
+        ChecklistTemplateUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Description */
+            description?: string | null;
+            status?: components["schemas"]["RecordStatus"] | null;
+        };
+        /** ChecklistVersionOut */
+        ChecklistVersionOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Version */
+            version: number;
+            /** Items */
+            items: components["schemas"]["ChecklistItem"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
         /** CurrentShiftOut */
         CurrentShiftOut: {
             shift: components["schemas"]["ShiftOut"] | null;
+        };
+        /** DefectCategoryCreate */
+        DefectCategoryCreate: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description?: string | null;
+        };
+        /** DefectCategoryOut */
+        DefectCategoryOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string | null;
+            status: components["schemas"]["RecordStatus"];
+        };
+        /** DefectCategoryUpdate */
+        DefectCategoryUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Description */
+            description?: string | null;
+            status?: components["schemas"]["RecordStatus"] | null;
+        };
+        /** DefectCreate */
+        DefectCreate: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Site Id
+             * Format: uuid
+             */
+            site_id: string;
+            /** Zone Id */
+            zone_id?: string | null;
+            /**
+             * Category Id
+             * Format: uuid
+             */
+            category_id: string;
+            /**
+             * Severity Id
+             * Format: uuid
+             */
+            severity_id: string;
+            /** Title */
+            title: string;
+            /** Description */
+            description: string;
+            /**
+             * Device Recorded At
+             * Format: date-time
+             */
+            device_recorded_at: string;
+            /**
+             * @default {
+             *       "source": "NONE"
+             *     }
+             */
+            position: components["schemas"]["PositionIn"];
+            /** Inspection Id */
+            inspection_id?: string | null;
+            /** Inspection Item Key */
+            inspection_item_key?: string | null;
+            /** Work Order Id */
+            work_order_id?: string | null;
+            /**
+             * File Ids
+             * @default []
+             */
+            file_ids: string[];
+        };
+        /** DefectDetailOut */
+        DefectDetailOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string;
+            /** Title */
+            title: string;
+            /** Description */
+            description: string;
+            status: components["schemas"]["DefectStatus"];
+            /** Version */
+            version: number;
+            site: components["schemas"]["SiteRef"];
+            zone: components["schemas"]["ZoneRef"] | null;
+            category: components["schemas"]["DefectCategoryOut"];
+            severity: components["schemas"]["SeverityLevelOut"];
+            reported_by: components["schemas"]["PersonRef"];
+            /**
+             * Reported At
+             * Format: date-time
+             */
+            reported_at: string;
+            action_owner: components["schemas"]["PersonRef"] | null;
+            /** Inspection Id */
+            inspection_id: string | null;
+            /** Inspection Item Key */
+            inspection_item_key: string | null;
+            /** Work Order Id */
+            work_order_id: string | null;
+            /** Position Source */
+            position_source: string;
+            /** File Ids */
+            file_ids: string[];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** History */
+            history: components["schemas"]["DefectHistoryOut"][];
+        };
+        /** DefectHistoryOut */
+        DefectHistoryOut: {
+            /** From Status */
+            from_status: string | null;
+            /** To Status */
+            to_status: string;
+            /** Note */
+            note: string | null;
+            actor: components["schemas"]["PersonRef"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * DefectOptions
+         * @description What a worker can choose from when reporting. Empty until an administrator configures them.
+         */
+        DefectOptions: {
+            /** Categories */
+            categories: components["schemas"]["DefectCategoryOut"][];
+            /** Severity Levels */
+            severity_levels: components["schemas"]["SeverityLevelOut"][];
+        };
+        /** DefectOut */
+        DefectOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string;
+            /** Title */
+            title: string;
+            /** Description */
+            description: string;
+            status: components["schemas"]["DefectStatus"];
+            /** Version */
+            version: number;
+            site: components["schemas"]["SiteRef"];
+            zone: components["schemas"]["ZoneRef"] | null;
+            category: components["schemas"]["DefectCategoryOut"];
+            severity: components["schemas"]["SeverityLevelOut"];
+            reported_by: components["schemas"]["PersonRef"];
+            /**
+             * Reported At
+             * Format: date-time
+             */
+            reported_at: string;
+            action_owner: components["schemas"]["PersonRef"] | null;
+            /** Inspection Id */
+            inspection_id: string | null;
+            /** Inspection Item Key */
+            inspection_item_key: string | null;
+            /** Work Order Id */
+            work_order_id: string | null;
+            /** Position Source */
+            position_source: string;
+            /** File Ids */
+            file_ids: string[];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** DefectRef */
+        DefectRef: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string;
+            /** Title */
+            title: string;
+            status: components["schemas"]["DefectStatus"];
+            /** Inspection Item Key */
+            inspection_item_key: string | null;
+        };
+        /** DefectResult */
+        DefectResult: {
+            defect: components["schemas"]["DefectDetailOut"];
+            /** Replayed */
+            replayed: boolean;
+        };
+        /**
+         * DefectStatus
+         * @enum {string}
+         */
+        DefectStatus: "REPORTED" | "ACKNOWLEDGED" | "ACTION_ASSIGNED" | "RESOLVED" | "CLOSED" | "REJECTED";
+        /** DefectStatusIn */
+        DefectStatusIn: {
+            status: components["schemas"]["DefectStatus"];
+            /** Note */
+            note?: string | null;
+            /** Action Owner Id */
+            action_owner_id?: string | null;
         };
         /** DepartmentCreate */
         DepartmentCreate: {
@@ -773,10 +1584,278 @@ export interface components {
             /** App Version */
             app_version?: string | null;
         };
+        /** FileOut */
+        FileOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Sha256 */
+            sha256: string;
+            /** Mime Type */
+            mime_type: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** FileResult */
+        FileResult: {
+            file: components["schemas"]["FileOut"];
+            /** Replayed */
+            replayed: boolean;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** InspectionAssign */
+        InspectionAssign: {
+            /**
+             * Template Id
+             * Format: uuid
+             */
+            template_id: string;
+            /**
+             * Site Id
+             * Format: uuid
+             */
+            site_id: string;
+            /** Zone Id */
+            zone_id?: string | null;
+            /**
+             * Inspector Id
+             * Format: uuid
+             */
+            inspector_id: string;
+            /** Reviewer Id */
+            reviewer_id?: string | null;
+            /** Work Order Id */
+            work_order_id?: string | null;
+            /** Instructions */
+            instructions?: string | null;
+            /** Due At */
+            due_at?: string | null;
+        };
+        /**
+         * InspectionCreate
+         * @description An inspection the worker starts on the device (not assigned by a supervisor).
+         */
+        InspectionCreate: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Template Version Id
+             * Format: uuid
+             */
+            template_version_id: string;
+            /**
+             * Site Id
+             * Format: uuid
+             */
+            site_id: string;
+            /** Zone Id */
+            zone_id?: string | null;
+            /** Work Order Id */
+            work_order_id?: string | null;
+            /**
+             * Device Recorded At
+             * Format: date-time
+             */
+            device_recorded_at: string;
+        };
+        /** InspectionDetailOut */
+        InspectionDetailOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string;
+            status: components["schemas"]["InspectionStatus"];
+            /** Version */
+            version: number;
+            template: components["schemas"]["ChecklistTemplateOut"];
+            site: components["schemas"]["SiteRef"];
+            zone: components["schemas"]["ZoneRef"] | null;
+            /** Work Order Id */
+            work_order_id: string | null;
+            inspector: components["schemas"]["PersonRef"];
+            assigned_by: components["schemas"]["PersonRef"] | null;
+            reviewer: components["schemas"]["PersonRef"] | null;
+            /** Instructions */
+            instructions: string | null;
+            /** Due At */
+            due_at: string | null;
+            /** Started At */
+            started_at: string | null;
+            /** Submitted At */
+            submitted_at: string | null;
+            /** Reviewed At */
+            reviewed_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Answered Count */
+            answered_count: number;
+            /** Item Count */
+            item_count: number;
+            latest_review: components["schemas"]["InspectionEventOut"] | null;
+            /** Responses */
+            responses: components["schemas"]["ResponseOut"][];
+            /** Events */
+            events: components["schemas"]["InspectionEventOut"][];
+            /** Defects */
+            defects: components["schemas"]["DefectRef"][];
+        };
+        /** InspectionEventOut */
+        InspectionEventOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Action */
+            action: string;
+            /** From Status */
+            from_status: string | null;
+            /** To Status */
+            to_status: string | null;
+            /** Note */
+            note: string | null;
+            actor: components["schemas"]["PersonRef"];
+            /** Device Recorded At */
+            device_recorded_at: string | null;
+            /**
+             * Server Received At
+             * Format: date-time
+             */
+            server_received_at: string;
+        };
+        /** InspectionOut */
+        InspectionOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string;
+            status: components["schemas"]["InspectionStatus"];
+            /** Version */
+            version: number;
+            template: components["schemas"]["ChecklistTemplateOut"];
+            site: components["schemas"]["SiteRef"];
+            zone: components["schemas"]["ZoneRef"] | null;
+            /** Work Order Id */
+            work_order_id: string | null;
+            inspector: components["schemas"]["PersonRef"];
+            assigned_by: components["schemas"]["PersonRef"] | null;
+            reviewer: components["schemas"]["PersonRef"] | null;
+            /** Instructions */
+            instructions: string | null;
+            /** Due At */
+            due_at: string | null;
+            /** Started At */
+            started_at: string | null;
+            /** Submitted At */
+            submitted_at: string | null;
+            /** Reviewed At */
+            reviewed_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Answered Count */
+            answered_count: number;
+            /** Item Count */
+            item_count: number;
+            latest_review: components["schemas"]["InspectionEventOut"] | null;
+        };
+        /** InspectionResult */
+        InspectionResult: {
+            inspection: components["schemas"]["InspectionDetailOut"];
+            /** Replayed */
+            replayed: boolean;
+        };
+        /** InspectionReviewIn */
+        InspectionReviewIn: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "accept" | "return" | "cancel";
+            /** Note */
+            note?: string | null;
+        };
+        /** InspectionSaveIn */
+        InspectionSaveIn: {
+            /**
+             * Event Id
+             * Format: uuid
+             */
+            event_id: string;
+            /** Base Version */
+            base_version: number;
+            /**
+             * Device Recorded At
+             * Format: date-time
+             */
+            device_recorded_at: string;
+            /**
+             * Responses
+             * @default []
+             */
+            responses: components["schemas"]["ResponseIn"][];
+        };
+        /**
+         * InspectionStatus
+         * @enum {string}
+         */
+        InspectionStatus: "ASSIGNED" | "IN_PROGRESS" | "SUBMITTED" | "ACCEPTED" | "RETURNED" | "CANCELLED";
+        /** InspectionSubmitIn */
+        InspectionSubmitIn: {
+            /**
+             * Event Id
+             * Format: uuid
+             */
+            event_id: string;
+            /** Base Version */
+            base_version: number;
+            /**
+             * Device Recorded At
+             * Format: date-time
+             */
+            device_recorded_at: string;
+            /**
+             * Responses
+             * @default []
+             */
+            responses: components["schemas"]["ResponseIn"][];
+            /** Note */
+            note?: string | null;
         };
         /** LoginRequest */
         LoginRequest: {
@@ -911,6 +1990,36 @@ export interface components {
             /** Refresh Token */
             refresh_token: string;
         };
+        /** ResponseIn */
+        ResponseIn: {
+            /** Item Key */
+            item_key: string;
+            value: components["schemas"]["ResponseValue"] | null;
+            /** Note */
+            note?: string | null;
+            /**
+             * File Ids
+             * @default []
+             */
+            file_ids: string[];
+        };
+        /** ResponseOut */
+        ResponseOut: {
+            /** Item Key */
+            item_key: string;
+            value: components["schemas"]["ResponseValue"] | null;
+            /** Note */
+            note: string | null;
+            /** Answered At */
+            answered_at: string | null;
+            /** File Ids */
+            file_ids: string[];
+        };
+        /**
+         * ResponseValue
+         * @enum {string}
+         */
+        ResponseValue: "COMPLIANT" | "NON_COMPLIANT" | "NOT_APPLICABLE";
         /** ReviewIn */
         ReviewIn: {
             /**
@@ -961,6 +2070,53 @@ export interface components {
              * @default false
              */
             is_current: boolean;
+        };
+        /** SeverityLevelCreate */
+        SeverityLevelCreate: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description?: string | null;
+            /** Rank */
+            rank: number;
+            /**
+             * Requires Immediate Action
+             * @default false
+             */
+            requires_immediate_action: boolean;
+        };
+        /** SeverityLevelOut */
+        SeverityLevelOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string | null;
+            /** Rank */
+            rank: number;
+            /** Requires Immediate Action */
+            requires_immediate_action: boolean;
+            status: components["schemas"]["RecordStatus"];
+        };
+        /** SeverityLevelUpdate */
+        SeverityLevelUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Rank */
+            rank?: number | null;
+            /** Requires Immediate Action */
+            requires_immediate_action?: boolean | null;
+            status?: components["schemas"]["RecordStatus"] | null;
         };
         /** ShiftAssignmentCreate */
         ShiftAssignmentCreate: {
@@ -2120,6 +3276,369 @@ export interface operations {
             };
         };
     };
+    available_templates_api_v1_checklist_templates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistTemplateOut"][];
+                };
+            };
+        };
+    };
+    my_inspections_api_v1_inspections_assigned_get: {
+        parameters: {
+            query?: {
+                group?: "open" | "submitted" | "closed";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspectionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_inspection_api_v1_inspections__inspection_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inspection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspectionDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_api_v1_inspections_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InspectionCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspectionResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_draft_api_v1_inspections__inspection_id__draft_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inspection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InspectionSaveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspectionResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_api_v1_inspections__inspection_id__submit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inspection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InspectionSubmitIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspectionResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    options_api_v1_defects_options_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DefectOptions"];
+                };
+            };
+        };
+    };
+    report_api_v1_defects_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DefectCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DefectResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_reports_api_v1_defects_my_reports_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DefectOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_defect_api_v1_defects__defect_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                defect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DefectDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_api_v1_files_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_api_v1_files_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_api_v1_files__file_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_work_orders_api_v1_manage_work_orders_get: {
         parameters: {
             query?: {
@@ -2405,6 +3924,241 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ShiftWithWorkerOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_inspections_api_v1_manage_inspections_get: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["InspectionStatus"][] | null;
+                site_id?: string | null;
+                inspector_id?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspectionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    assign_api_v1_manage_inspections_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InspectionAssign"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspectionDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_inspection_api_v1_manage_inspections__inspection_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inspection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspectionDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_inspection_api_v1_manage_inspections__inspection_id__review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                inspection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InspectionReviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspectionDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_defects_api_v1_manage_defects_get: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["DefectStatus"][] | null;
+                site_id?: string | null;
+                severity_id?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DefectOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_defect_api_v1_manage_defects__defect_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                defect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DefectDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_status_api_v1_manage_defects__defect_id__status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                defect_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DefectStatusIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DefectDetailOut"];
                 };
             };
             /** @description Validation Error */
@@ -2993,6 +4747,336 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Page_AuditOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_templates_api_v1_admin_checklist_templates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistTemplateOut"][];
+                };
+            };
+        };
+    };
+    create_template_api_v1_admin_checklist_templates_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChecklistTemplateCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistTemplateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_versions_api_v1_admin_checklist_templates__template_id__versions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistVersionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    publish_version_api_v1_admin_checklist_templates__template_id__versions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChecklistItems"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistTemplateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_template_api_v1_admin_checklist_templates__template_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChecklistTemplateUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistTemplateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_categories_api_v1_admin_defect_categories_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DefectCategoryOut"][];
+                };
+            };
+        };
+    };
+    create_category_api_v1_admin_defect_categories_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DefectCategoryCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DefectCategoryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_category_api_v1_admin_defect_categories__category_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                category_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DefectCategoryUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DefectCategoryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_severity_api_v1_admin_severity_levels_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeverityLevelOut"][];
+                };
+            };
+        };
+    };
+    create_severity_api_v1_admin_severity_levels_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeverityLevelCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeverityLevelOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_severity_api_v1_admin_severity_levels__level_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                level_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeverityLevelUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeverityLevelOut"];
                 };
             };
             /** @description Validation Error */

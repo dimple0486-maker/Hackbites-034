@@ -6,8 +6,17 @@
 import { randomUUID } from 'expo-crypto';
 
 import { queryClient } from '@/api/queryClient';
-import type { ShiftEventIn, ShiftEventType, WorkOrderActionIn } from '@/api/types';
-import { outbox, type EventType } from '@/database/repositories';
+import type {
+  ChecklistTemplateOut,
+  DefectCreate,
+  InspectionCreate,
+  InspectionSubmitIn,
+  ShiftEventIn,
+  ShiftEventType,
+  WorkOrderActionIn,
+} from '@/api/types';
+import { inspectionDrafts, localFiles, localInspections, outbox, type EventType } from '@/database/repositories';
+import { toResponses, type Answers } from '@/domain/inspections';
 import type { WorkerAction } from '@/domain/workOrders';
 import { syncNow } from '@/services/synchronization/syncEngine';
 import { useSession } from '@/store/session';
@@ -107,4 +116,127 @@ export async function recordWorkOrderAction(opts: {
   });
   await afterSave();
   return eventId;
+}
+
+// --- photos ------------------------------------------------------------------------------------
+
+/** Queue the upload of photos used by a record, before the record itself (the outbox keeps order). */
+async function queuePhotos(workerId: string, siteId: string | null, fileIds: string[]): Promise<void> {
+  for (const id of new Set(fileIds)) {
+    const f = await localFiles.get(id);
+    if (!f) continue; // already on the server (attached earlier and downloaded with the record)
+    await outbox.enqueue(
+      {
+        id,
+        workerId,
+        siteId,
+        entityId: id,
+        eventType: 'FILE_UPLOADED',
+        payload: { file_id: id },
+        deviceRecordedAt: f.created_at,
+      },
+      { ifAbsent: true },
+    );
+  }
+}
+
+// --- inspections -------------------------------------------------------------------------------
+
+/** What the device keeps about an inspection it started, to show it before the server has it. */
+export type LocalInspection = {
+  template: ChecklistTemplateOut;
+  site: { id: string; code: string; name: string };
+  zone: { id: string; code: string; name: string } | null;
+  workOrderId: string | null;
+};
+
+export async function startInspection(local: LocalInspection): Promise<string> {
+  const workerId = requireUser();
+  if (!local.template.current) throw new Error('This checklist has no published version.');
+  const id = randomUUID();
+  const recordedAt = new Date().toISOString();
+  const payload: InspectionCreate = {
+    id,
+    template_version_id: local.template.current.id,
+    site_id: local.site.id,
+    zone_id: local.zone?.id ?? null,
+    work_order_id: local.workOrderId,
+    device_recorded_at: recordedAt,
+  };
+  await localInspections.save(id, workerId, local);
+  await outbox.enqueue({
+    id,
+    workerId,
+    siteId: local.site.id,
+    entityId: id,
+    eventType: 'INSPECTION_STARTED',
+    payload,
+    deviceRecordedAt: recordedAt,
+  });
+  await afterSave();
+  return id;
+}
+
+/** Keep answers on the device as they are entered (not yet in the outbox). */
+export async function keepInspectionDraft(inspectionId: string, answers: Answers): Promise<void> {
+  await inspectionDrafts.set(inspectionId, requireUser(), answers);
+  await queryClient.invalidateQueries({ queryKey: ['local', 'draft', inspectionId] });
+}
+
+/** Put the answers into the outbox as a save, or as the final submission. */
+export async function recordInspectionAnswers(opts: {
+  inspectionId: string;
+  siteId: string;
+  baseVersion: number;
+  answers: Answers;
+  submit: boolean;
+  note?: string | null;
+}): Promise<string> {
+  const workerId = requireUser();
+  const responses = toResponses(opts.answers);
+  await queuePhotos(workerId, opts.siteId, responses.flatMap((r) => r.file_ids ?? []));
+  const eventId = randomUUID();
+  const recordedAt = new Date().toISOString();
+  const payload: InspectionSubmitIn = {
+    event_id: eventId,
+    base_version: opts.baseVersion,
+    device_recorded_at: recordedAt,
+    responses,
+    ...(opts.submit ? { note: opts.note?.trim() || null } : {}),
+  };
+  await outbox.enqueue({
+    id: eventId,
+    workerId,
+    siteId: opts.siteId,
+    entityId: opts.inspectionId,
+    eventType: opts.submit ? 'INSPECTION_COMPLETED' : 'INSPECTION_SAVED',
+    payload,
+    deviceRecordedAt: recordedAt,
+  });
+  await inspectionDrafts.clear(opts.inspectionId);
+  await queryClient.invalidateQueries({ queryKey: ['local', 'draft', opts.inspectionId] });
+  await afterSave();
+  return eventId;
+}
+
+// --- defects -----------------------------------------------------------------------------------
+
+export async function reportDefect(input: Omit<DefectCreate, 'id' | 'device_recorded_at' | 'position'>): Promise<string> {
+  const workerId = requireUser();
+  await queuePhotos(workerId, input.site_id, input.file_ids ?? []);
+  const id = randomUUID();
+  const recordedAt = new Date().toISOString();
+  // No position: this version does not use location. The record says so instead of guessing.
+  const payload: DefectCreate = { ...input, id, device_recorded_at: recordedAt, position: { source: 'NONE' } };
+  await outbox.enqueue({
+    id,
+    workerId,
+    siteId: input.site_id,
+    entityId: id,
+    eventType: 'DEFECT_REPORTED',
+    payload,
+    deviceRecordedAt: recordedAt,
+  });
+  await afterSave();
+  return id;
 }

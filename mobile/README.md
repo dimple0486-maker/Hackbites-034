@@ -38,8 +38,27 @@ Zustand · React Hook Form + Zod · expo-sqlite · expo-secure-store.
 - **Offline reading:** the last server answers are saved in SQLite (`api_cache`) and shown with their
   age when the server cannot be reached. Data never downloaded is reported as such, never invented.
 
-**Not built yet, and stated as such in the app:** maps/navigation, inspections/defect reporting,
-safety/SOS. The Safety tab says plainly that SOS is not available. Nothing shows sample data.
+## Phase 6 — inspections, defect reports, photos
+
+- **Inspections:** the Tasks tab has Work orders | Inspections, each with To do / Submitted / Closed.
+  Workers can also start an inspection themselves from an active checklist at one of their sites.
+  Each item is answered Compliant / Non-compliant / Not applicable (where allowed), with a note and
+  photos; nothing is pre-answered. Unsaved answers are kept on the device and put in the outbox when
+  the worker taps **Save progress** or leaves the screen. **Submit** checks the same rules as the
+  server first. Supervisor decisions (accept / return with a note) are shown on the inspection.
+- **Defect reports:** Report tab → *Report a defect*, or *Report a defect for this item* from an
+  inspection (then linked to it). Site, category, severity, title and description are required;
+  nothing is pre-selected except the site when there is only one. The screen says plainly that a
+  defect report is not an emergency alert. *My defect reports* shows reports still on the device and
+  the follow-up from the server.
+- **Photos:** taken with the camera only (no gallery import), so evidence is captured on site. Each
+  photo is re-encoded (max 1600 px, JPEG), which strips its metadata including any GPS position,
+  stored in the app's private folder, and fingerprinted (SHA-256). Photos are uploaded before the
+  record that uses them; a photo on a report that is abandoned is deleted from the device.
+- Started-but-unsynced inspections and unsent defect reports are shown from the device and get their
+  number once the server receives them.
+
+**Not built yet, and stated as such in the app:** maps/navigation, safety/SOS. The Safety tab says plainly that SOS is not available. Nothing shows sample data.
 
 ## Prerequisites
 

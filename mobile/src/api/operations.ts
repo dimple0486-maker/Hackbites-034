@@ -4,11 +4,18 @@
  * marked `fromCache` with the time the server sent it. Nothing is ever invented to fill a gap.
  */
 import { apiCache } from '@/database/repositories';
+import { groupOfInspection, type InspectionGroup } from '@/domain/inspections';
 import { groupOf, type WorkOrderGroup } from '@/domain/workOrders';
 import { apiRequest } from './client';
 import { ApiError } from './errors';
 import type {
+  ChecklistTemplateOut,
   CurrentShiftOut,
+  DefectDetailOut,
+  DefectOptions,
+  DefectOut,
+  InspectionDetailOut,
+  InspectionOut,
   NotificationPage,
   ShiftAssignmentOut,
   ShiftOut,
@@ -45,6 +52,12 @@ export const cacheKeys = {
   workOrders: (group: WorkOrderGroup) => `wo.list.${group}`,
   workOrder: (id: string) => `wo.detail.${id}`,
   notifications: 'notifications',
+  templates: 'checklist.templates',
+  inspections: (group: InspectionGroup) => `insp.list.${group}`,
+  inspection: (id: string) => `insp.detail.${id}`,
+  defectOptions: 'defect.options',
+  myDefects: 'defect.mine',
+  defect: (id: string) => `defect.detail.${id}`,
 };
 
 // --- requests ----------------------------------------------------------------------------------
@@ -59,6 +72,12 @@ export const api = {
   markNotificationRead: (id: string) =>
     apiRequest<void>(`/worker/notifications/${encodeURIComponent(id)}/read`, { method: 'POST' }),
   markAllNotificationsRead: () => apiRequest<void>('/worker/notifications/read-all', { method: 'POST' }),
+  checklistTemplates: () => apiRequest<ChecklistTemplateOut[]>('/checklist-templates'),
+  inspections: (group: InspectionGroup) => apiRequest<InspectionOut[]>(`/inspections/assigned?group=${group}`),
+  inspection: (id: string) => apiRequest<InspectionDetailOut>(`/inspections/${encodeURIComponent(id)}`),
+  defectOptions: () => apiRequest<DefectOptions>('/defects/options'),
+  myDefects: () => apiRequest<DefectOut[]>('/defects/my-reports?limit=50'),
+  defect: (id: string) => apiRequest<DefectDetailOut>(`/defects/${encodeURIComponent(id)}`),
 };
 
 // --- keeping saved copies consistent after the server confirms a change ---------------------------
@@ -84,5 +103,31 @@ export async function saveConfirmedWorkOrder(userId: string, wo: WorkOrderDetail
     const next = group === target ? [item, ...others] : others;
     // Keep the original fetch time: the rest of the list is no newer than it was.
     await apiCache.set(userId, key, next, saved.fetchedAt);
+  }
+}
+
+/** Save an inspection the server returned into its detail copy and the list copies. */
+export async function saveConfirmedInspection(userId: string, insp: InspectionDetailOut): Promise<void> {
+  const fetchedAt = new Date().toISOString();
+  await apiCache.set(userId, cacheKeys.inspection(insp.id), insp, fetchedAt);
+  const { responses: _r, events: _e, defects: _d, ...item } = insp;
+  const target = groupOfInspection(insp.status);
+  for (const group of ['open', 'submitted', 'closed'] as const) {
+    const key = cacheKeys.inspections(group);
+    const saved = await apiCache.get<InspectionOut[]>(userId, key);
+    if (!saved) continue;
+    const others = saved.data.filter((i) => i.id !== insp.id);
+    await apiCache.set(userId, key, group === target ? [item, ...others] : others, saved.fetchedAt);
+  }
+}
+
+/** Save a defect the server returned into its detail copy and the "my reports" copy. */
+export async function saveConfirmedDefect(userId: string, defect: DefectDetailOut): Promise<void> {
+  const fetchedAt = new Date().toISOString();
+  await apiCache.set(userId, cacheKeys.defect(defect.id), defect, fetchedAt);
+  const { history: _h, ...item } = defect;
+  const saved = await apiCache.get<DefectOut[]>(userId, cacheKeys.myDefects);
+  if (saved) {
+    await apiCache.set(userId, cacheKeys.myDefects, [item, ...saved.data.filter((d) => d.id !== defect.id)], saved.fetchedAt);
   }
 }

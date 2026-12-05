@@ -25,13 +25,15 @@ TEST_PASSWORD = "initial-Temp-pass-1"
 
 
 @pytest.fixture(scope="session")
-def settings() -> Settings:
+def settings(tmp_path_factory) -> Settings:
     return Settings(
         environment="test",
         database_url=TEST_DB,
         jwt_secret="test-secret-" + "x" * 40,
         login_max_failures=3,
         login_lockout_minutes=15,
+        file_storage_dir=str(tmp_path_factory.mktemp("files")),  # uploads from tests never touch real storage
+        max_upload_bytes=100 * 1024,
     )
 
 

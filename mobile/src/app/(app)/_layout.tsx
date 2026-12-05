@@ -22,6 +22,10 @@ export default function SignedInLayout() {
       <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
       <Stack.Screen name="work-order/[id]" options={{ title: 'Work order' }} />
       <Stack.Screen name="shifts/history" options={{ title: 'Shift history' }} />
+      <Stack.Screen name="inspection/new" options={{ title: 'Start an inspection' }} />
+      <Stack.Screen name="inspection/[id]" options={{ title: 'Inspection' }} />
+      <Stack.Screen name="defect/new" options={{ title: 'Report a defect' }} />
+      <Stack.Screen name="defect/[id]" options={{ title: 'Defect report' }} />
     </Stack>
   );
 }

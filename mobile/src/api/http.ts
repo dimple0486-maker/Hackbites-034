@@ -22,16 +22,18 @@ export async function rawRequest<T>(path: string, opts: RequestOptions = {}): Pr
   const onOuterAbort = () => controller.abort();
   opts.signal?.addEventListener('abort', onOuterAbort);
 
+  const isForm = typeof FormData !== 'undefined' && opts.body instanceof FormData;
   let res: Response;
   try {
     res = await fetch(`${apiConfig.baseUrl}${path}`, {
       method: opts.method ?? 'GET',
       headers: {
         Accept: 'application/json',
-        ...(opts.body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        // Multipart bodies set their own Content-Type (with the boundary).
+        ...(opts.body !== undefined && !isForm ? { 'Content-Type': 'application/json' } : {}),
         ...opts.headers,
       },
-      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+      body: isForm ? (opts.body as FormData) : opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
       signal: controller.signal,
     });
   } catch (e) {

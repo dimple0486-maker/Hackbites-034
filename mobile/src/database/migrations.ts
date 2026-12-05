@@ -10,8 +10,11 @@ export const EVENT_TYPES = [
   'SHIFT_CHECK_OUT',
   'WORK_ORDER_STARTED',
   'WORK_ORDER_UPDATED',
+  'INSPECTION_STARTED',
+  'INSPECTION_SAVED',
   'INSPECTION_COMPLETED',
   'DEFECT_REPORTED',
+  'FILE_UPLOADED',
   'POSITION_UPDATED',
   'CHECKPOINT_SCANNED',
   'SOS_TRIGGERED',
@@ -41,7 +44,13 @@ const V2_EVENT_TYPES = [
   'WORK_ORDER_UPDATED', 'INSPECTION_COMPLETED', 'DEFECT_REPORTED', 'POSITION_UPDATED', 'CHECKPOINT_SCANNED',
   'SOS_TRIGGERED', 'HAZARD_ACKNOWLEDGED', 'EVACUATION_ACKNOWLEDGED',
 ];
-const STATUSES_V1 = list(SYNC_STATUSES);
+const V3_EVENT_TYPES = [
+  'SHIFT_CHECK_IN', 'SHIFT_BREAK_STARTED', 'SHIFT_BREAK_ENDED', 'SHIFT_CHECK_OUT', 'WORK_ORDER_STARTED',
+  'WORK_ORDER_UPDATED', 'INSPECTION_STARTED', 'INSPECTION_SAVED', 'INSPECTION_COMPLETED', 'DEFECT_REPORTED',
+  'FILE_UPLOADED', 'POSITION_UPDATED', 'CHECKPOINT_SCANNED', 'SOS_TRIGGERED', 'HAZARD_ACKNOWLEDGED',
+  'EVACUATION_ACKNOWLEDGED',
+];
+const STATUSES_V1 = list(['PENDING', 'UPLOADING', 'SYNCED', 'FAILED', 'RETRY_REQUIRED', 'CONFLICT_REQUIRES_REVIEW']);
 
 export const MIGRATIONS: string[] = [
   // 1: offline foundation
@@ -110,6 +119,58 @@ export const MIGRATIONS: string[] = [
     data TEXT NOT NULL,
     fetched_at TEXT NOT NULL,
     PRIMARY KEY (user_id, key)
+  );
+  `,
+
+  // 3: inspections, defects and photos.
+  `
+  CREATE TABLE outbox_v3 (
+    id TEXT PRIMARY KEY NOT NULL,
+    worker_id TEXT NOT NULL,
+    site_id TEXT,
+    entity_id TEXT,
+    event_type TEXT NOT NULL CHECK (event_type IN (${list(V3_EVENT_TYPES)})),
+    payload TEXT NOT NULL,
+    device_recorded_at TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    sync_status TEXT NOT NULL DEFAULT 'PENDING' CHECK (sync_status IN (${STATUSES_V1})),
+    retry_count INTEGER NOT NULL DEFAULT 0,
+    last_retry_at TEXT,
+    error_details TEXT,
+    server_acknowledged_at TEXT
+  );
+  INSERT INTO outbox_v3 SELECT id, worker_id, site_id, entity_id, event_type, payload, device_recorded_at,
+    created_at, sync_status, retry_count, last_retry_at, error_details, server_acknowledged_at FROM outbox;
+  DROP TABLE outbox;
+  ALTER TABLE outbox_v3 RENAME TO outbox;
+  CREATE INDEX ix_outbox_worker_status ON outbox (worker_id, sync_status);
+  CREATE INDEX ix_outbox_entity ON outbox (entity_id);
+
+  -- Photos taken on this device, kept in the app's private storage until (and after) upload.
+  CREATE TABLE local_files (
+    id TEXT PRIMARY KEY NOT NULL,               -- also the server file id
+    worker_id TEXT NOT NULL,
+    path TEXT NOT NULL,
+    mime_type TEXT NOT NULL,
+    size_bytes INTEGER NOT NULL,
+    sha256 TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  );
+
+  -- Inspections started on this device: what is needed to show them before the server has them.
+  CREATE TABLE local_inspections (
+    id TEXT PRIMARY KEY NOT NULL,
+    worker_id TEXT NOT NULL,
+    data TEXT NOT NULL,                         -- JSON: template, site, zone
+    created_at TEXT NOT NULL
+  );
+
+  -- Answers entered but not yet saved into the outbox.
+  CREATE TABLE inspection_drafts (
+    inspection_id TEXT PRIMARY KEY NOT NULL,
+    worker_id TEXT NOT NULL,
+    data TEXT NOT NULL,                         -- JSON: { [itemKey]: { value, note, file_ids } }
+    updated_at TEXT NOT NULL
   );
   `,
 ];
