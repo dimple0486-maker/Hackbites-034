@@ -87,13 +87,18 @@ export default function SettingsScreen() {
       <Card title="Permissions">
         <InfoRow
           label="Location"
-          value="Not used in this version"
-          detail="The app does not request or record your location yet."
+          value="Only when you tap Use GPS"
+          detail="Shown on this phone only, never tracked in the background. Sent only if you attach it to a defect report. Checkpoint scans are sent because they confirm where you were."
         />
         <InfoRow
           label="Camera"
-          value="Not used in this version"
-          detail="The app does not request camera access yet."
+          value="Photos and checkpoint codes"
+          detail="Used when you photograph evidence or scan a checkpoint. Photos are stripped of location and other details."
+        />
+        <InfoRow
+          label="Step counter"
+          value="Only for the experimental estimate"
+          detail="Used only while the experimental step-based estimate is switched on in Navigate. Off by default."
           last
         />
       </Card>

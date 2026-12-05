@@ -30,6 +30,7 @@ def settings(tmp_path_factory) -> Settings:
         environment="test",
         database_url=TEST_DB,
         jwt_secret="test-secret-" + "x" * 40,
+        checkpoint_key="test-checkpoint-key-" + "y" * 40,
         login_max_failures=3,
         login_lockout_minutes=15,
         file_storage_dir=str(tmp_path_factory.mktemp("files")),  # uploads from tests never touch real storage

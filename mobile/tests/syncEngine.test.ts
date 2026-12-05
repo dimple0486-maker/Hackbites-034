@@ -12,6 +12,7 @@ jest.mock('@/api/operations', () => ({
   saveConfirmedWorkOrder: jest.fn(),
   saveConfirmedInspection: jest.fn(),
   saveConfirmedDefect: jest.fn(),
+  saveConfirmedScan: jest.fn(),
 }));
 jest.mock('@/services/photos', () => ({ uploadForm: jest.fn(async () => 'FORM') }));
 jest.mock('@/api/queryClient', () => ({ queryClient: { invalidateQueries: jest.fn() } }));
@@ -118,23 +119,25 @@ describe('syncNow', () => {
     expect(ob.markSynced).toHaveBeenCalledWith('b');
   });
 
-  it('uploads photos as multipart, then inspections and defects to their own endpoints', async () => {
+  it('uploads photos as multipart, then inspections, defects and checkpoint scans to their own endpoints', async () => {
     ob.sendable.mockResolvedValue([
       row('f1', 'FILE_UPLOADED', 'f1'),
       row('i0', 'INSPECTION_STARTED', 'ins1'),
       row('i1', 'INSPECTION_SAVED', 'ins1'),
       row('i2', 'INSPECTION_COMPLETED', 'ins1'),
       row('d1', 'DEFECT_REPORTED', 'd1'),
+      row('c1', 'CHECKPOINT_SCANNED', 'cp1'),
     ]);
-    req.mockResolvedValue({ inspection: { id: 'ins1' }, defect: { id: 'd1' }, file: {} });
+    req.mockResolvedValue({ inspection: { id: 'ins1' }, defect: { id: 'd1' }, file: {}, scan: { id: 'c1' } });
     const r = await syncNow();
-    expect(r.synced).toBe(5);
+    expect(r.synced).toBe(6);
     expect(req.mock.calls.map((c) => [c[0], (c[1] as { method: string }).method])).toEqual([
       ['/files', 'POST'],
       ['/inspections', 'POST'],
       ['/inspections/ins1/draft', 'PUT'],
       ['/inspections/ins1/submit', 'POST'],
       ['/defects', 'POST'],
+      ['/positions/checkpoints', 'POST'],
     ]);
     expect((req.mock.calls[0]![1] as { body: unknown }).body).toBe('FORM');
   });

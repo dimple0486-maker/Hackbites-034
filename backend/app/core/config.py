@@ -22,12 +22,14 @@ class Settings(BaseSettings):
     # Uploaded evidence (photos). A local directory for now; keep it out of OneDrive and back it up.
     file_storage_dir: str = "storage/files"
     max_upload_bytes: int = Field(default=10 * 1024 * 1024, ge=100 * 1024, le=50 * 1024 * 1024)
+    # Signs checkpoint QR codes. Changing it invalidates every printed checkpoint code.
+    checkpoint_key: SecretStr
 
-    @field_validator("jwt_secret")
+    @field_validator("jwt_secret", "checkpoint_key")
     @classmethod
-    def _secret_strength(cls, v: SecretStr) -> SecretStr:
+    def _secret_strength(cls, v: SecretStr, info) -> SecretStr:
         if len(v.get_secret_value()) < 32:
-            raise ValueError("NAVISYNC_JWT_SECRET must be at least 32 characters")
+            raise ValueError(f"NAVISYNC_{info.field_name.upper()} must be at least 32 characters")
         return v
 
     @field_validator("database_url")

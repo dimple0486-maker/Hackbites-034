@@ -557,6 +557,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sites/{site_id}/map": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Site Map
+         * @description Everything the app keeps offline for a site. `map` is null when no authorised map has been published.
+         */
+        get: operations["get_site_map_api_v1_sites__site_id__map_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/positions/checkpoints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Scan Checkpoint
+         * @description Record a checkpoint scan made on the device (possibly offline, earlier). Replays return `replayed: true`.
+         */
+        post: operations["scan_checkpoint_api_v1_positions_checkpoints_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/positions/checkpoint-scans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Scans */
+        get: operations["my_scans_api_v1_positions_checkpoint_scans_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/manage/work-orders": {
         parameters: {
             query?: never;
@@ -774,6 +831,65 @@ export interface paths {
          * @description Move a defect on. REJECTED and RESOLVED need a note; ACTION_ASSIGNED needs action_owner_id.
          */
         post: operations["set_status_api_v1_manage_defects__defect_id__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manage/sites/{site_id}/route-blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Blocks */
+        get: operations["list_blocks_api_v1_manage_sites__site_id__route_blocks_get"];
+        put?: never;
+        /**
+         * Block Path
+         * @description Confirm a path as impassable. The app's routes avoid it, and workers at the site are notified.
+         */
+        post: operations["block_path_api_v1_manage_sites__site_id__route_blocks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manage/route-blocks/{block_id}/clear": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Clear Block */
+        post: operations["clear_block_api_v1_manage_route_blocks__block_id__clear_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/manage/checkpoint-scans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Scans
+         * @description Where people last confirmed their position. Only checkpoint scans are recorded; the app does not
+         *     track locations continuously.
+         */
+        get: operations["list_scans_api_v1_manage_checkpoint_scans_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1136,10 +1252,242 @@ export interface paths {
         patch: operations["update_severity_api_v1_admin_severity_levels__level_id__patch"];
         trace?: never;
     };
+    "/api/v1/admin/sites/{site_id}/maps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Maps */
+        get: operations["list_maps_api_v1_admin_sites__site_id__maps_get"];
+        put?: never;
+        /**
+         * Publish Map
+         * @description Publish a new version of the site's authorised map. Earlier versions are kept; the newest is used.
+         */
+        post: operations["publish_map_api_v1_admin_sites__site_id__maps_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/maps/{map_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Map */
+        get: operations["get_map_api_v1_admin_maps__map_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/sites/{site_id}/assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Assets */
+        get: operations["list_assets_api_v1_admin_sites__site_id__assets_get"];
+        put?: never;
+        /** Create Asset */
+        post: operations["create_asset_api_v1_admin_sites__site_id__assets_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/assets/{asset_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Asset */
+        patch: operations["update_asset_api_v1_admin_assets__asset_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/sites/{site_id}/checkpoints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Checkpoints */
+        get: operations["list_checkpoints_api_v1_admin_sites__site_id__checkpoints_get"];
+        put?: never;
+        /**
+         * Create Checkpoint
+         * @description Register a surveyed checkpoint. Then print its code from `/admin/checkpoints/{id}/qr.svg`.
+         */
+        post: operations["create_checkpoint_api_v1_admin_sites__site_id__checkpoints_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/checkpoints/{checkpoint_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Checkpoint
+         * @description Setting status INACTIVE withdraws the checkpoint: scans of it are refused.
+         */
+        patch: operations["update_checkpoint_api_v1_admin_checkpoints__checkpoint_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/checkpoints/{checkpoint_id}/reissue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reissue Checkpoint
+         * @description Make a new code for the checkpoint (e.g. a label was damaged or copied). Every earlier print stops working.
+         */
+        post: operations["reissue_checkpoint_api_v1_admin_checkpoints__checkpoint_id__reissue_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/checkpoints/{checkpoint_id}/qr": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Checkpoint Qr */
+        get: operations["checkpoint_qr_api_v1_admin_checkpoints__checkpoint_id__qr_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/checkpoints/{checkpoint_id}/qr.svg": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Checkpoint Qr Svg
+         * @description Printable label with the QR code, code and name. Print it at 5 cm or larger.
+         */
+        get: operations["checkpoint_qr_svg_api_v1_admin_checkpoints__checkpoint_id__qr_svg_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AssetCreate */
+        AssetCreate: {
+            /** Latitude */
+            latitude?: number | null;
+            /** Longitude */
+            longitude?: number | null;
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Zone Id */
+            zone_id?: string | null;
+            /** Asset Type */
+            asset_type?: string | null;
+            /** Description */
+            description?: string | null;
+        };
+        /** AssetOut */
+        AssetOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Site Id
+             * Format: uuid
+             */
+            site_id: string;
+            /** Zone Id */
+            zone_id: string | null;
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Asset Type */
+            asset_type: string | null;
+            /** Description */
+            description: string | null;
+            /** Latitude */
+            latitude: number | null;
+            /** Longitude */
+            longitude: number | null;
+            status: components["schemas"]["RecordStatus"];
+        };
+        /** AssetUpdate */
+        AssetUpdate: {
+            /** Latitude */
+            latitude?: number | null;
+            /** Longitude */
+            longitude?: number | null;
+            /** Name */
+            name?: string | null;
+            /** Zone Id */
+            zone_id?: string | null;
+            /** Asset Type */
+            asset_type?: string | null;
+            /** Description */
+            description?: string | null;
+            status?: components["schemas"]["RecordStatus"] | null;
+        };
         /** AssignedSite */
         AssignedSite: {
             /**
@@ -1203,6 +1551,22 @@ export interface components {
             name: string;
             /** Is Restricted */
             is_restricted: boolean;
+        };
+        /** Body_publish_map_api_v1_admin_sites__site_id__maps_post */
+        Body_publish_map_api_v1_admin_sites__site_id__maps_post: {
+            /**
+             * File
+             * Format: binary
+             * @description GeoJSON FeatureCollection in WGS 84. See the backend README for the properties.
+             */
+            file: string;
+            /**
+             * Name
+             * @description Where this map came from, e.g. drawing number and revision.
+             */
+            name: string;
+            /** Note */
+            note?: string | null;
         };
         /** Body_upload_api_v1_files_post */
         Body_upload_api_v1_files_post: {
@@ -1311,6 +1675,174 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /** CheckpointAdminOut */
+        CheckpointAdminOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Site Id
+             * Format: uuid
+             */
+            site_id: string;
+            /** Zone Id */
+            zone_id: string | null;
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string | null;
+            /** Latitude */
+            latitude: number;
+            /** Longitude */
+            longitude: number;
+            /** Token Version */
+            token_version: number;
+            status: components["schemas"]["RecordStatus"];
+        };
+        /** CheckpointCreate */
+        CheckpointCreate: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Zone Id */
+            zone_id?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Latitude */
+            latitude: number;
+            /** Longitude */
+            longitude: number;
+        };
+        /**
+         * CheckpointOut
+         * @description What the app keeps offline. token_sha256 lets the app check a scanned code without the secret.
+         */
+        CheckpointOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string | null;
+            /** Zone Id */
+            zone_id: string | null;
+            /** Latitude */
+            latitude: number;
+            /** Longitude */
+            longitude: number;
+            /** Token Sha256 */
+            token_sha256: string;
+        };
+        /** CheckpointQrOut */
+        CheckpointQrOut: {
+            /**
+             * Checkpoint Id
+             * Format: uuid
+             */
+            checkpoint_id: string;
+            /** Code */
+            code: string;
+            /** Token Version */
+            token_version: number;
+            /** Qr Payload */
+            qr_payload: string;
+        };
+        /** CheckpointScanIn */
+        CheckpointScanIn: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Checkpoint Id
+             * Format: uuid
+             */
+            checkpoint_id: string;
+            /** Token */
+            token: string;
+            /**
+             * Device Recorded At
+             * Format: date-time
+             */
+            device_recorded_at: string;
+        };
+        /** CheckpointScanOut */
+        CheckpointScanOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Worker */
+            worker?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Site Id
+             * Format: uuid
+             */
+            site_id: string;
+            /**
+             * Checkpoint Id
+             * Format: uuid
+             */
+            checkpoint_id: string;
+            /** Checkpoint Code */
+            checkpoint_code: string;
+            /** Checkpoint Name */
+            checkpoint_name: string;
+            /** Zone Id */
+            zone_id: string | null;
+            /** Zone Name */
+            zone_name: string | null;
+            /** Latitude */
+            latitude: number;
+            /** Longitude */
+            longitude: number;
+            /** Restricted Unauthorised */
+            restricted_unauthorised: boolean;
+            /**
+             * Device Recorded At
+             * Format: date-time
+             */
+            device_recorded_at: string;
+            /**
+             * Server Received At
+             * Format: date-time
+             */
+            server_received_at: string;
+        };
+        /** CheckpointScanResult */
+        CheckpointScanResult: {
+            scan: components["schemas"]["CheckpointScanOut"];
+            /** Replayed */
+            replayed: boolean;
+        };
+        /** CheckpointUpdate */
+        CheckpointUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Zone Id */
+            zone_id?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Latitude */
+            latitude?: number | null;
+            /** Longitude */
+            longitude?: number | null;
+            status?: components["schemas"]["RecordStatus"] | null;
         };
         /** CurrentShiftOut */
         CurrentShiftOut: {
@@ -1872,6 +2404,49 @@ export interface components {
              */
             device: components["schemas"]["DeviceInfo"];
         };
+        /**
+         * MapFeatureKind
+         * @enum {string}
+         */
+        MapFeatureKind: "AREA" | "ZONE" | "PATH" | "EMERGENCY_EXIT" | "ASSEMBLY_POINT";
+        /** MapFeatureOut */
+        MapFeatureOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["MapFeatureKind"];
+            /** Ref */
+            ref: string | null;
+            /** Name */
+            name: string | null;
+            /** Zone Id */
+            zone_id: string | null;
+            /** Geometry */
+            geometry: {
+                [key: string]: unknown;
+            };
+            /** Properties */
+            properties: {
+                [key: string]: unknown;
+            };
+        };
+        /** MapSummary */
+        MapSummary: {
+            /** Features */
+            features: {
+                [key: string]: number;
+            };
+            /** Path Nodes */
+            path_nodes: number;
+            /** Path Edges */
+            path_edges: number;
+            /** Path Networks */
+            path_networks: number;
+            /** Warnings */
+            warnings: string[];
+        };
         /** NamedRef */
         NamedRef: {
             /**
@@ -2035,6 +2610,50 @@ export interface components {
          * @enum {string}
          */
         Role: "ORG_ADMIN" | "SUPERVISOR" | "SAFETY_OFFICER" | "WORKER";
+        /** RouteBlockClear */
+        RouteBlockClear: {
+            /** Note */
+            note: string;
+        };
+        /** RouteBlockCreate */
+        RouteBlockCreate: {
+            /** Path Ref */
+            path_ref: string;
+            /** Reason */
+            reason: string;
+        };
+        /** RouteBlockOut */
+        RouteBlockOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Path Ref */
+            path_ref: string;
+            /** Reason */
+            reason: string;
+            /** Blocked By */
+            blocked_by: string;
+            /**
+             * Blocked At
+             * Format: date-time
+             */
+            blocked_at: string;
+            /** Cleared By */
+            cleared_by?: string | null;
+            /** Cleared At */
+            cleared_at?: string | null;
+            /** Clear Note */
+            clear_note?: string | null;
+        };
+        /** RouteGraph */
+        RouteGraph: {
+            /** Nodes */
+            nodes: number[][];
+            /** Edges */
+            edges: unknown[][];
+        };
         /** SessionOut */
         SessionOut: {
             /**
@@ -2292,6 +2911,81 @@ export interface components {
             /** Timezone */
             timezone: string;
         };
+        /** SiteMapBundle */
+        SiteMapBundle: {
+            site: components["schemas"]["SiteRef"];
+            map: components["schemas"]["SiteMapDetailOut"] | null;
+            /** Zones */
+            zones: components["schemas"]["SiteZoneOut"][];
+            /** Checkpoints */
+            checkpoints: components["schemas"]["CheckpointOut"][];
+            /** Assets */
+            assets: components["schemas"]["AssetOut"][];
+            /** Route Blocks */
+            route_blocks: components["schemas"]["RouteBlockOut"][];
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+        };
+        /** SiteMapDetailOut */
+        SiteMapDetailOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Site Id
+             * Format: uuid
+             */
+            site_id: string;
+            /** Version */
+            version: number;
+            /** Name */
+            name: string;
+            /** Note */
+            note: string | null;
+            /** Bbox */
+            bbox: number[];
+            summary: components["schemas"]["MapSummary"];
+            /**
+             * Published At
+             * Format: date-time
+             */
+            published_at: string;
+            /** Features */
+            features: components["schemas"]["MapFeatureOut"][];
+            route_graph: components["schemas"]["RouteGraph"];
+        };
+        /** SiteMapOut */
+        SiteMapOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Site Id
+             * Format: uuid
+             */
+            site_id: string;
+            /** Version */
+            version: number;
+            /** Name */
+            name: string;
+            /** Note */
+            note: string | null;
+            /** Bbox */
+            bbox: number[];
+            summary: components["schemas"]["MapSummary"];
+            /**
+             * Published At
+             * Format: date-time
+             */
+            published_at: string;
+        };
         /** SiteOut */
         SiteOut: {
             /**
@@ -2333,6 +3027,22 @@ export interface components {
             /** Timezone */
             timezone?: string | null;
             status?: components["schemas"]["RecordStatus"] | null;
+        };
+        /** SiteZoneOut */
+        SiteZoneOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Is Restricted */
+            is_restricted: boolean;
+            /** Authorised */
+            authorised: boolean;
         };
         /** TeamCreate */
         TeamCreate: {
@@ -3639,6 +4349,101 @@ export interface operations {
             };
         };
     };
+    get_site_map_api_v1_sites__site_id__map_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteMapBundle"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    scan_checkpoint_api_v1_positions_checkpoints_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckpointScanIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckpointScanResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_scans_api_v1_positions_checkpoint_scans_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckpointScanOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_work_orders_api_v1_manage_work_orders_get: {
         parameters: {
             query?: {
@@ -4159,6 +4964,144 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DefectDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_blocks_api_v1_manage_sites__site_id__route_blocks_get: {
+        parameters: {
+            query?: {
+                include_cleared?: boolean;
+            };
+            header?: never;
+            path: {
+                site_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RouteBlockOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    block_path_api_v1_manage_sites__site_id__route_blocks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RouteBlockCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RouteBlockOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    clear_block_api_v1_manage_route_blocks__block_id__clear_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                block_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RouteBlockClear"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RouteBlockOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_scans_api_v1_manage_checkpoint_scans_get: {
+        parameters: {
+            query: {
+                site_id: string;
+                worker_id?: string | null;
+                /** @description Only each person's most recent scan at the site. */
+                latest_per_worker?: boolean;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckpointScanOut"][];
                 };
             };
             /** @description Validation Error */
@@ -5077,6 +6020,398 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SeverityLevelOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_maps_api_v1_admin_sites__site_id__maps_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteMapOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    publish_map_api_v1_admin_sites__site_id__maps_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_publish_map_api_v1_admin_sites__site_id__maps_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteMapOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_map_api_v1_admin_maps__map_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                map_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteMapDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_assets_api_v1_admin_sites__site_id__assets_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_asset_api_v1_admin_sites__site_id__assets_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_asset_api_v1_admin_assets__asset_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_checkpoints_api_v1_admin_sites__site_id__checkpoints_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckpointAdminOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_checkpoint_api_v1_admin_sites__site_id__checkpoints_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckpointCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckpointAdminOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_checkpoint_api_v1_admin_checkpoints__checkpoint_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                checkpoint_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckpointUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckpointAdminOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reissue_checkpoint_api_v1_admin_checkpoints__checkpoint_id__reissue_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                checkpoint_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckpointAdminOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    checkpoint_qr_api_v1_admin_checkpoints__checkpoint_id__qr_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                checkpoint_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckpointQrOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    checkpoint_qr_svg_api_v1_admin_checkpoints__checkpoint_id__qr_svg_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                checkpoint_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/svg+xml": unknown;
                 };
             };
             /** @description Validation Error */

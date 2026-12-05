@@ -132,6 +132,7 @@ function recordLabel(eventType: string, payload: string): string {
     INSPECTION_SAVED: 'Inspection progress',
     INSPECTION_COMPLETED: 'Inspection submitted',
     DEFECT_REPORTED: 'Defect report',
+    CHECKPOINT_SCANNED: 'Checkpoint scan',
   };
   return OTHER[eventType] ?? eventType;
 }

@@ -11,6 +11,7 @@ import type {
   DefectCreate,
   InspectionCreate,
   InspectionSubmitIn,
+  PositionIn,
   ShiftEventIn,
   ShiftEventType,
   WorkOrderActionIn,
@@ -50,7 +51,7 @@ async function recordShiftEvent(
   const workerId = requireUser();
   const eventId = randomUUID();
   const recordedAt = new Date().toISOString();
-  // This version has no positioning: the record says so explicitly instead of carrying a guess.
+  // Check-ins carry no position: the record says so explicitly instead of carrying a guess.
   const payload: ShiftEventIn = {
     event_id: eventId,
     type,
@@ -221,13 +222,16 @@ export async function recordInspectionAnswers(opts: {
 
 // --- defects -----------------------------------------------------------------------------------
 
-export async function reportDefect(input: Omit<DefectCreate, 'id' | 'device_recorded_at' | 'position'>): Promise<string> {
+export async function reportDefect(
+  input: Omit<DefectCreate, 'id' | 'device_recorded_at' | 'position'>,
+  position: PositionIn = { source: 'NONE' },
+): Promise<string> {
   const workerId = requireUser();
   await queuePhotos(workerId, input.site_id, input.file_ids ?? []);
   const id = randomUUID();
   const recordedAt = new Date().toISOString();
-  // No position: this version does not use location. The record says so instead of guessing.
-  const payload: DefectCreate = { ...input, id, device_recorded_at: recordedAt, position: { source: 'NONE' } };
+  // The worker chooses whether to attach a position; without one the record says NONE instead of guessing.
+  const payload: DefectCreate = { ...input, id, device_recorded_at: recordedAt, position };
   await outbox.enqueue({
     id,
     workerId,

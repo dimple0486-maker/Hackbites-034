@@ -14,6 +14,8 @@ dependencies = [
     "argon2-cffi>=23.1",
     "pyjwt>=2.10",
     "python-multipart>=0.0.20",  # photo uploads
+    "segno>=1.6",  # printable checkpoint QR codes
+    "shapely>=2.0",  # site map geometry checks
     "tzdata>=2024.2",  # IANA time zones; Windows has no system database
 ]
 

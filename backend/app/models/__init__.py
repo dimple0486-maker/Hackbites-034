@@ -24,7 +24,24 @@ from app.models.work_order import (
     WorkOrderStatus,
 )
 
+from app.models.site_map import (
+    Asset,
+    Checkpoint,
+    CheckpointScan,
+    MapFeature,
+    MapFeatureKind,
+    RouteBlock,
+    SiteMap,
+)
+
 __all__ = [
+    "Asset",
+    "Checkpoint",
+    "CheckpointScan",
+    "MapFeature",
+    "MapFeatureKind",
+    "RouteBlock",
+    "SiteMap",
     "ChecklistTemplate",
     "ChecklistTemplateVersion",
     "Defect",

@@ -4,9 +4,11 @@
   "main": "expo-router/entry",
   "dependencies": {
     "@hookform/resolvers": "^7.0.12",
+    "@maplibre/maplibre-react-native": "^11.5.2",
     "@tanstack/react-query": "^5.108.4",
     "expo": "~58.1.1",
     "expo-application": "~58.1.2",
+    "expo-camera": "~58.0.14",
     "expo-constants": "~58.0.16",
     "expo-crypto": "~58.0.9",
     "expo-device": "~58.0.5",
@@ -14,9 +16,11 @@
     "expo-image-manipulator": "~58.0.16",
     "expo-image-picker": "~58.0.10",
     "expo-linking": "~58.0.17",
+    "expo-location": "~58.0.24",
     "expo-network": "~58.0.6",
     "expo-router": "~58.0.34",
     "expo-secure-store": "~58.0.3",
+    "expo-sensors": "~58.0.5",
     "expo-splash-screen": "~58.0.15",
     "expo-sqlite": "~58.0.18",
     "expo-status-bar": "~58.0.5",
@@ -33,6 +37,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@types/geojson": "^7946.0.16",
     "@types/jest": "30.0.0",
     "@types/react": "~19.3.0",
     "eslint": "^9.0.0",

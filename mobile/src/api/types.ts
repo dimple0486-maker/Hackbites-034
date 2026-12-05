@@ -56,3 +56,17 @@ export type DefectDetailOut = S['DefectDetailOut'];
 export type DefectResult = S['DefectResult'];
 export type DefectStatus = S['DefectStatus'];
 export type FileResult = S['FileResult'];
+
+// Phase 7: maps, checkpoints, positioning
+export type SiteMapBundle = S['SiteMapBundle'];
+export type SiteMapDetailOut = S['SiteMapDetailOut'];
+export type MapFeatureOut = S['MapFeatureOut'];
+export type MapFeatureKind = S['MapFeatureKind'];
+export type SiteZoneOut = S['SiteZoneOut'];
+export type CheckpointOut = S['CheckpointOut'];
+export type AssetOut = S['AssetOut'];
+export type RouteBlockOut = S['RouteBlockOut'];
+export type CheckpointScanIn = S['CheckpointScanIn'];
+export type CheckpointScanOut = S['CheckpointScanOut'];
+export type CheckpointScanResult = S['CheckpointScanResult'];
+export type PositionIn = S['PositionIn'];

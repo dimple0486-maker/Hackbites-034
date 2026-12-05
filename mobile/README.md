@@ -58,7 +58,27 @@ Zustand · React Hook Form + Zod · expo-sqlite · expo-secure-store.
 - Started-but-unsynced inspections and unsent defect reports are shown from the device and get their
   number once the server receives them.
 
-**Not built yet, and stated as such in the app:** maps/navigation, safety/SOS. The Safety tab says plainly that SOS is not available. Nothing shows sample data.
+## Phase 7 — maps, checkpoints, routes
+
+- **Navigate tab:** the site's authorised map (MapLibre, no background map, works offline), with
+  emergency exits, assembly points, checkpoints, located assets, blocked paths (red, dashed) and zones
+  you may not enter (red). Tapping a marker names it. Sites without a published map say so.
+- **Position, always labelled:** source (checkpoint, GPS or experimental estimate), age, an
+  uncertainty radius and a confidence level. GPS is read once, only when the worker taps *Use GPS*,
+  after a one-time explanation. Checkpoint fixes go out of date after 30 minutes, GPS after 2. With no
+  source there is no position marker.
+- **Checkpoint scan:** the camera reads the QR code; the app checks it against the downloaded list
+  (offline), uses it as the position, and queues the scan for the server. Scanning in a restricted
+  zone you are not authorised for shows a warning at once.
+- **Routes:** computed on the phone from the downloaded path network, avoiding blocked paths and
+  restricted zones you are not authorised for. When there is no route, the app says why (blocked,
+  restricted, not connected, or too far from a path).
+- **Defect reports** can carry the current position if the worker switches it on (off by default).
+- **Experimental step-based estimate (PDR):** off by default, starts from a checkpoint scan, never
+  sent or used for routes, labelled experimental, with an uncertainty that grows with every step.
+  It has not been field-tested and must not be relied on.
+
+**Not built yet, and stated as such in the app:** safety/SOS. The Safety tab says plainly that SOS is not available. Nothing shows sample data.
 
 ## Prerequisites
 

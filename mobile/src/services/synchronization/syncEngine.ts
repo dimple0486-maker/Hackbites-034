@@ -13,9 +13,21 @@ import { create } from 'zustand';
 
 import { apiRequest } from '@/api/client';
 import { ApiError, CONNECTIVITY_MESSAGE } from '@/api/errors';
-import { saveConfirmedDefect, saveConfirmedInspection, saveConfirmedShift, saveConfirmedWorkOrder } from '@/api/operations';
+import {
+  saveConfirmedDefect,
+  saveConfirmedInspection,
+  saveConfirmedScan,
+  saveConfirmedShift,
+  saveConfirmedWorkOrder,
+} from '@/api/operations';
 import { queryClient } from '@/api/queryClient';
-import type { DefectResult, InspectionResult, ShiftEventResult, WorkOrderActionResult } from '@/api/types';
+import type {
+  CheckpointScanResult,
+  DefectResult,
+  InspectionResult,
+  ShiftEventResult,
+  WorkOrderActionResult,
+} from '@/api/types';
 import { meta, outbox, type OutboxRow } from '@/database/repositories';
 import { useConnectivity } from '@/services/connectivity';
 import { uploadForm } from '@/services/photos';
@@ -89,6 +101,11 @@ async function send(row: OutboxRow, userId: string): Promise<void> {
     case 'DEFECT_REPORTED': {
       const res = await post<DefectResult>('/defects');
       await saveConfirmedDefect(userId, res.defect);
+      return;
+    }
+    case 'CHECKPOINT_SCANNED': {
+      const res = await post<CheckpointScanResult>('/positions/checkpoints');
+      await saveConfirmedScan(userId, res.scan);
       return;
     }
     default:

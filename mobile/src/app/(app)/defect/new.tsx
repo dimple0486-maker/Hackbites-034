@@ -1,7 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { TriangleAlert } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
-import { Alert } from 'react-native';
+import { Alert, StyleSheet, Switch, View } from 'react-native';
 
 import { ApiError, messageFor } from '@/api/errors';
 import { AppText, Banner, Button, Card, EmptyState, Screen, TextField } from '@/components';
@@ -9,12 +9,15 @@ import { ChoiceChips } from '@/components/ChoiceChips';
 import { PhotoStrip } from '@/components/PhotoStrip';
 import { SavedCopyNote } from '@/components/SavedCopyNote';
 import { defectProblems, DESCRIPTION_MAX, MAX_PHOTOS, TITLE_MAX } from '@/domain/defects';
+import { isStale } from '@/domain/geo';
 import { useCurrentShift } from '@/hooks/useOperations';
 import { useDefectOptions } from '@/hooks/useQuality';
 import { useWorkerProfile } from '@/hooks/useWorkerProfile';
 import { reportDefect } from '@/services/actions';
 import { discardPhoto } from '@/services/photos';
-import { colors } from '@/theme';
+import { useCurrentFix } from '@/services/positioning';
+import { colors, space } from '@/theme';
+import { formatRelative } from '@/utils/format';
 
 export default function NewDefectScreen() {
   const params = useLocalSearchParams<{ inspectionId?: string; itemKey?: string; siteId?: string; title?: string }>();
@@ -36,6 +39,10 @@ export default function NewDefectScreen() {
   const [photos, setPhotos] = useState<string[]>([]);
   const [showErrors, setShowErrors] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [attachPosition, setAttachPosition] = useState(false);
+  const currentFix = useCurrentFix();
+  // Only a real, recent GPS or checkpoint position may be attached; the experimental estimate never is.
+  const fix = currentFix && currentFix.source !== 'PDR' && !isStale(currentFix) ? currentFix : null;
 
   // Photos taken for a report that is then abandoned are removed from the device.
   const state = useRef({ photos: [] as string[], saved: false });
@@ -73,7 +80,13 @@ export default function NewDefectScreen() {
         inspection_item_key: params.itemKey ?? null,
         work_order_id: null,
         file_ids: photos,
-      });
+      }, attachPosition && fix ? {
+        source: fix.source,
+        latitude: fix.latitude,
+        longitude: fix.longitude,
+        accuracy_m: fix.accuracyM,
+        recorded_at: fix.recordedAt,
+      } : { source: 'NONE' });
       state.current.saved = true;
       Alert.alert('Report saved on this device', 'It will be sent to the server as soon as it can be reached. You can follow it under My reports.');
       router.back();
@@ -125,7 +138,20 @@ export default function NewDefectScreen() {
           <ChoiceChips label="Zone (optional)" value={zoneId} onChange={setZoneId} allowClear
             options={zones.map((z) => ({ value: z.id, label: z.name }))} />
         ) : null}
-        <AppText variant="caption" muted>Your location is not recorded with the report in this version of the app.</AppText>
+        {fix ? (
+          <View style={styles.switchRow}>
+            <AppText style={styles.flex}>
+              Attach my position ({fix.source === 'GPS' ? 'GPS' : `checkpoint ${fix.label ?? ''}`}, within about{' '}
+              {Math.round(fix.accuracyM)} m, {formatRelative(fix.recordedAt)})
+            </AppText>
+            <Switch value={attachPosition} onValueChange={setAttachPosition} accessibilityLabel="Attach my position"
+              trackColor={{ true: colors.primary, false: colors.border }} />
+          </View>
+        ) : (
+          <AppText variant="caption" muted>
+            No position is attached. To attach one, scan a checkpoint or use GPS on the Navigate tab first.
+          </AppText>
+        )}
       </Card>
 
       <Card title="What">
@@ -157,3 +183,8 @@ export default function NewDefectScreen() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  flex: { flex: 1 },
+});

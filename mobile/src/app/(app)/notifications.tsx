@@ -37,6 +37,8 @@ export default function NotificationsScreen() {
       router.push({ pathname: '/inspection/[id]', params: { id: n.entity_id } });
     } else if (n.entity_type === 'defect' && n.entity_id) {
       router.push({ pathname: '/defect/[id]', params: { id: n.entity_id } });
+    } else if (n.entity_type === 'site') {
+      router.push('/navigate'); // e.g. a path at the site was reported blocked
     } else if (n.entity_type === 'shift_assignment') {
       router.push('/');
     }
@@ -76,7 +78,7 @@ export default function NotificationsScreen() {
             <EmptyState
               icon={<BellOff color={colors.textMuted} size={28} />}
               title="No notifications"
-              message="You will be notified here when work or inspections are assigned to you or reviewed, when your defect reports are followed up, and when shifts are planned for you."
+              message="You will be notified here when work or inspections are assigned to you or reviewed, when your defect reports are followed up, when shifts are planned for you, and when a path at your site is reported blocked."
             />
           ) : (
             page?.data.map((n) => (

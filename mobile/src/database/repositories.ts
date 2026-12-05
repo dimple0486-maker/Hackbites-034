@@ -7,7 +7,12 @@ export type EventType = (typeof EVENT_TYPES)[number];
 
 // --- app_meta: small non-secret values -------------------------------------------------------
 
-export type MetaKey = 'last_successful_sync_at' | 'last_org_code' | 'last_employee_id';
+export type MetaKey =
+  | 'last_successful_sync_at'
+  | 'last_org_code'
+  | 'last_employee_id'
+  | `location_consent:${string}` // per worker: the location explanation was accepted
+  | `last_fix:${string}`; // per worker: last checkpoint position, for offline display
 
 export const meta = {
   async get(key: MetaKey): Promise<string | null> {

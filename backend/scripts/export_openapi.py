@@ -16,6 +16,7 @@ settings = Settings(
     environment="development",
     database_url="postgresql+asyncpg://unused@localhost/unused",
     jwt_secret="schema-export-only-" + "x" * 32,
+    checkpoint_key="schema-export-only-" + "x" * 32,
 )
 schema = create_app(settings).openapi()
 out = Path(__file__).resolve().parents[2] / "packages" / "api-types" / "openapi.json"

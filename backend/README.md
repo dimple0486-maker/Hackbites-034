@@ -48,7 +48,44 @@ mismatch. Files are stored under `NAVISYNC_FILE_STORAGE_DIR` (default `storage/f
 and only the uploader, supervisors, administrators and safety officers of the same organisation can
 download them. Back that folder up together with the database.
 
-Not built yet: maps, positioning, safety. Those arrive in later phases.
+### Phase 7 — site maps, checkpoints, routes, restricted zones
+
+| Area | Endpoints |
+|---|---|
+| App download | `GET /sites/{id}/map`: current map (or `null`), zones with the caller's authorisation, active checkpoints, assets, open route blocks |
+| Checkpoint scans | `POST /positions/checkpoints` (idempotent by the scan's `id`), `GET /positions/checkpoint-scans` |
+| Configuration (ORG_ADMIN) | `POST /admin/sites/{id}/maps` (GeoJSON file upload, creates a new version), `GET /admin/sites/{id}/maps`, `GET /admin/maps/{id}`; `/admin/sites/{id}/assets`, `PATCH /admin/assets/{id}`; `/admin/sites/{id}/checkpoints`, `PATCH /admin/checkpoints/{id}`, `POST /admin/checkpoints/{id}/reissue`, `GET /admin/checkpoints/{id}/qr.svg` (printable label) |
+| Supervision (SUPERVISOR, ORG_ADMIN, SAFETY_OFFICER) | `/manage/sites/{id}/route-blocks` (list, block a path), `POST /manage/route-blocks/{id}/clear`, `GET /manage/checkpoint-scans?site_id=&latest_per_worker=true` |
+
+**Site map file.** A GeoJSON FeatureCollection in WGS 84 longitude/latitude (as GeoJSON requires;
+export local site-grid drawings to EPSG:4326 first). Each feature needs `properties.navi_kind`:
+
+| `navi_kind` | Geometry | Properties |
+|---|---|---|
+| `AREA` | Polygon / MultiPolygon | `name` (optional): buildings, structures |
+| `ZONE` | Polygon / MultiPolygon | `zone_code` of an existing zone (create the zone first) |
+| `PATH` | LineString | `ref` (required, unique, stable), `name` (optional): walkable corridors and tunnels |
+| `EMERGENCY_EXIT`, `ASSEMBLY_POINT` | Point | `name` (required) |
+
+The whole upload is refused with a list of problems if anything is wrong; nothing is guessed or
+repaired. Paths join only where they share an exact point, so tunnels crossing at different depths are
+not connected by accident; the upload's `summary` reports separate path networks and restricted
+zones without a boundary. Route blocks refer to a path's `ref`, so they survive new map versions.
+
+**Checkpoints.** Each has a surveyed position and a QR code signed with `NAVISYNC_CHECKPOINT_KEY`.
+The app downloads only a hash of each code, enough to recognise genuine codes offline but not to make
+one. *Reissue* makes every earlier print of that checkpoint invalid; *INACTIVE* withdraws it. A scan
+in a restricted zone by someone without an authorisation for it notifies their supervisor and every
+safety officer.
+
+**Location privacy.** The server stores checkpoint scans and positions a worker chooses to attach to
+a defect report. It receives no continuous location. Your organisation must have a policy for this
+data (for example under India's DPDP Act 2023); this README is not legal advice.
+
+**PostGIS is not required.** Geometry is validated with Shapely and stored as GeoJSON; site maps are
+small enough that spatial checks run in Python.
+
+Not built yet: safety (SOS, alerts, evacuation). That arrives in a later phase.
 
 ## Setup (Windows, PowerShell)
 
@@ -61,8 +98,8 @@ python -m venv .venv
 & "C:\Program Files\PostgreSQL\17\bin\psql.exe" -U postgres -h localhost -f scripts\create_dev_db.sql
 
 # 2. Configuration
-copy .env.example .env      # then fill in the password and a JWT secret:
-.\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(48))"
+copy .env.example .env      # then fill in the password, a JWT secret and a checkpoint key
+.\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(48))"   # run once for each
 
 # 3. Schema
 .\.venv\Scripts\alembic.exe upgrade head
@@ -82,7 +119,7 @@ Open `http://localhost:8000/docs`, sign in through `POST /api/v1/auth/login`, co
 click **Authorize** and paste it. Then use the `/admin/*` endpoints to add sites, zones, departments,
 teams and workers. Creating a worker returns their temporary password once; give it to them in person.
 Supervisors sign in the same way and use `/manage/*` to create work orders, plan shifts, assign and
-review inspections, and follow up defect reports. Before inspections and defect reporting can be
+review inspections, follow up defect reports, and block or clear paths. Before inspections and defect reporting can be
 used, an administrator must create at least one checklist template and the organisation's defect
 categories and severity levels under `/admin/*`.
 

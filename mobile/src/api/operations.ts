@@ -9,6 +9,7 @@ import { groupOf, type WorkOrderGroup } from '@/domain/workOrders';
 import { apiRequest } from './client';
 import { ApiError } from './errors';
 import type {
+  CheckpointScanOut,
   ChecklistTemplateOut,
   CurrentShiftOut,
   DefectDetailOut,
@@ -19,6 +20,7 @@ import type {
   NotificationPage,
   ShiftAssignmentOut,
   ShiftOut,
+  SiteMapBundle,
   WorkOrderDetailOut,
   WorkOrderOut,
 } from './types';
@@ -58,6 +60,8 @@ export const cacheKeys = {
   defectOptions: 'defect.options',
   myDefects: 'defect.mine',
   defect: (id: string) => `defect.detail.${id}`,
+  siteMap: (siteId: string) => `map.site.${siteId}`,
+  myScans: 'positions.scans',
 };
 
 // --- requests ----------------------------------------------------------------------------------
@@ -78,6 +82,8 @@ export const api = {
   defectOptions: () => apiRequest<DefectOptions>('/defects/options'),
   myDefects: () => apiRequest<DefectOut[]>('/defects/my-reports?limit=50'),
   defect: (id: string) => apiRequest<DefectDetailOut>(`/defects/${encodeURIComponent(id)}`),
+  siteMap: (siteId: string) => apiRequest<SiteMapBundle>(`/sites/${encodeURIComponent(siteId)}/map`),
+  myScans: () => apiRequest<CheckpointScanOut[]>('/positions/checkpoint-scans?limit=20'),
 };
 
 // --- keeping saved copies consistent after the server confirms a change ---------------------------
@@ -130,4 +136,11 @@ export async function saveConfirmedDefect(userId: string, defect: DefectDetailOu
   if (saved) {
     await apiCache.set(userId, cacheKeys.myDefects, [item, ...saved.data.filter((d) => d.id !== defect.id)], saved.fetchedAt);
   }
+}
+
+/** Add a scan the server confirmed to the saved "my scans" copy. */
+export async function saveConfirmedScan(userId: string, scan: CheckpointScanOut): Promise<void> {
+  const saved = await apiCache.get<CheckpointScanOut[]>(userId, cacheKeys.myScans);
+  const rest = (saved?.data ?? []).filter((s) => s.id !== scan.id);
+  await apiCache.set(userId, cacheKeys.myScans, [scan, ...rest].slice(0, 20), saved?.fetchedAt ?? new Date().toISOString());
 }
