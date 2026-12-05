@@ -4,11 +4,13 @@ import { useState } from 'react';
 import { Pressable } from 'react-native';
 
 import { CONNECTIVITY_MESSAGE } from '@/api/errors';
-import { AppText, Banner, Card, InfoRow, Screen, StatusPill } from '@/components';
+import { AppText, Banner, Button, Card, InfoRow, Screen, StatusPill } from '@/components';
 import { AppHeader } from '@/components/AppHeader';
 import { serverStatusText } from '@/components/ConnectionPill';
-import { NotInThisVersion } from '@/components/NotInThisVersion';
+import { ShiftPanel } from '@/components/ShiftPanel';
+import { WorkOrderCard } from '@/components/WorkOrderCard';
 import { useLocalStatus } from '@/hooks/useLocalStatus';
+import { useCurrentShift, useUnsynced, useWorkOrders } from '@/hooks/useOperations';
 import { useWorkerProfile } from '@/hooks/useWorkerProfile';
 import { appVersion } from '@/services/device';
 import { checkServer, networkLabel, useConnectivity } from '@/services/connectivity';
@@ -22,11 +24,15 @@ export default function HomeScreen() {
   const verifiedOnline = useSession((s) => s.verifiedOnline);
   const conn = useConnectivity();
   const local = useLocalStatus();
+  const workOrders = useWorkOrders('open');
+  const unsynced = useUnsynced();
+  const shift = useCurrentShift();
+  const openCount = workOrders.data?.data.length ?? 0;
   const [refreshing, setRefreshing] = useState(false);
 
   const onRefresh = async () => {
     setRefreshing(true);
-    await Promise.allSettled([checkServer(), refetch(), local.refetch()]);
+    await Promise.allSettled([checkServer(), refetch(), local.refetch(), workOrders.refetch(), shift.refetch()]);
     setRefreshing(false);
   };
 
@@ -71,18 +77,36 @@ export default function HomeScreen() {
         )}
       </Card>
 
-      <Card title="Shift">
-        <NotInThisVersion
-          feature="Shift check-in"
-          meanwhile="Record your attendance using your site's existing process."
-        />
-      </Card>
+      <ShiftPanel />
 
-      <Card title="Today's work">
-        <NotInThisVersion
-          feature="Work orders"
-          meanwhile="Work orders assigned by your supervisor will appear here once this feature is released."
-        />
+      <Card
+        title="Today's work"
+        right={openCount ? <StatusPill label={`${openCount} open`} tone="info" /> : undefined}
+      >
+        {workOrders.isLoading ? (
+          <AppText muted>Loading your work orders…</AppText>
+        ) : !workOrders.data ? (
+          <AppText muted>
+            Your work orders have not been downloaded to this device yet. They load when the server can be reached.
+          </AppText>
+        ) : openCount === 0 ? (
+          <AppText muted>No open work orders are assigned to you.</AppText>
+        ) : (
+          workOrders.data.data.slice(0, 3).map((wo) => (
+            <WorkOrderCard
+              key={wo.id}
+              wo={wo}
+              unsynced={unsynced.data ?? []}
+              onPress={() => router.push({ pathname: '/work-order/[id]', params: { id: wo.id } })}
+            />
+          ))
+        )}
+        {workOrders.data?.fromCache ? (
+          <AppText variant="caption" muted>
+            Saved copy from {formatRelative(workOrders.data.fetchedAt)}.
+          </AppText>
+        ) : null}
+        {openCount > 0 ? <Button label="See all my tasks" variant="ghost" onPress={() => router.push('/tasks')} /> : null}
       </Card>
 
       <Card title="Device and connection">

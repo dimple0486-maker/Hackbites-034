@@ -6,6 +6,7 @@ import { colors, space, touchTarget } from '@/theme';
 import { initials } from '@/utils/format';
 import { AppText } from './AppText';
 import { ConnectionPill } from './ConnectionPill';
+import { NotificationBell } from './NotificationBell';
 
 /** Header for the main tabs: title, connection status, and the way into profile and settings. */
 export function AppHeader({ title, subtitle }: { title: string; subtitle?: string }) {
@@ -26,6 +27,7 @@ export function AppHeader({ title, subtitle }: { title: string; subtitle?: strin
           <ConnectionPill />
         </View>
       </View>
+      <NotificationBell />
       <Pressable
         onPress={() => router.push('/profile')}
         accessibilityRole="button"
@@ -41,7 +43,7 @@ export function AppHeader({ title, subtitle }: { title: string; subtitle?: strin
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm },
   text: { flex: 1, gap: 2 },
   pill: { marginTop: space.sm },
   avatar: {

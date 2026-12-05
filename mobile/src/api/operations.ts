@@ -1,0 +1,88 @@
+/**
+ * Shift, work-order and notification requests. Reads go through `cachedFetch`: the server's answer
+ * is saved on the device, and when the server cannot be reached the saved copy is returned instead,
+ * marked `fromCache` with the time the server sent it. Nothing is ever invented to fill a gap.
+ */
+import { apiCache } from '@/database/repositories';
+import { groupOf, type WorkOrderGroup } from '@/domain/workOrders';
+import { apiRequest } from './client';
+import { ApiError } from './errors';
+import type {
+  CurrentShiftOut,
+  NotificationPage,
+  ShiftAssignmentOut,
+  ShiftOut,
+  WorkOrderDetailOut,
+  WorkOrderOut,
+} from './types';
+
+export type Cached<T> = { data: T; fetchedAt: string; fromCache: boolean };
+
+/** Errors after which the saved copy is the right thing to show. */
+function shouldUseSavedCopy(e: unknown): boolean {
+  return e instanceof ApiError && (e.isConnectivity || (e.kind === 'http' && (e.status ?? 0) >= 500));
+}
+
+export async function cachedFetch<T>(userId: string, key: string, fetcher: () => Promise<T>): Promise<Cached<T>> {
+  try {
+    const data = await fetcher();
+    const fetchedAt = new Date().toISOString();
+    await apiCache.set(userId, key, data, fetchedAt);
+    return { data, fetchedAt, fromCache: false };
+  } catch (e) {
+    if (shouldUseSavedCopy(e)) {
+      const saved = await apiCache.get<T>(userId, key);
+      if (saved) return { ...saved, fromCache: true };
+    }
+    throw e;
+  }
+}
+
+export const cacheKeys = {
+  currentShift: 'shift.current',
+  assignments: 'shift.assignments',
+  history: 'shift.history',
+  workOrders: (group: WorkOrderGroup) => `wo.list.${group}`,
+  workOrder: (id: string) => `wo.detail.${id}`,
+  notifications: 'notifications',
+};
+
+// --- requests ----------------------------------------------------------------------------------
+
+export const api = {
+  currentShift: () => apiRequest<CurrentShiftOut>('/shifts/current'),
+  shiftAssignments: () => apiRequest<ShiftAssignmentOut[]>('/shifts/assignments'),
+  shiftHistory: () => apiRequest<ShiftOut[]>('/shifts/history?limit=30'),
+  workOrders: (group: WorkOrderGroup) => apiRequest<WorkOrderOut[]>(`/work-orders/assigned?group=${group}`),
+  workOrder: (id: string) => apiRequest<WorkOrderDetailOut>(`/work-orders/${encodeURIComponent(id)}`),
+  notifications: () => apiRequest<NotificationPage>('/worker/notifications?limit=50'),
+  markNotificationRead: (id: string) =>
+    apiRequest<void>(`/worker/notifications/${encodeURIComponent(id)}/read`, { method: 'POST' }),
+  markAllNotificationsRead: () => apiRequest<void>('/worker/notifications/read-all', { method: 'POST' }),
+};
+
+// --- keeping saved copies consistent after the server confirms a change ---------------------------
+
+/** Save the shift the server returned, so the device shows confirmed state even if it goes offline now. */
+export async function saveConfirmedShift(userId: string, shift: ShiftOut): Promise<void> {
+  const fetchedAt = new Date().toISOString();
+  const current: CurrentShiftOut = { shift: shift.status === 'ENDED' ? null : shift };
+  await apiCache.set(userId, cacheKeys.currentShift, current, fetchedAt);
+}
+
+/** Save a work order the server returned, into its detail copy and the list copies. */
+export async function saveConfirmedWorkOrder(userId: string, wo: WorkOrderDetailOut): Promise<void> {
+  const fetchedAt = new Date().toISOString();
+  await apiCache.set(userId, cacheKeys.workOrder(wo.id), wo, fetchedAt);
+  const { events: _events, ...item } = wo;
+  const target = groupOf(wo.status);
+  for (const group of ['open', 'review', 'closed'] as const) {
+    const key = cacheKeys.workOrders(group);
+    const saved = await apiCache.get<WorkOrderOut[]>(userId, key);
+    if (!saved) continue;
+    const others = saved.data.filter((w) => w.id !== wo.id);
+    const next = group === target ? [item, ...others] : others;
+    // Keep the original fetch time: the rest of the list is no newer than it was.
+    await apiCache.set(userId, key, next, saved.fetchedAt);
+  }
+}

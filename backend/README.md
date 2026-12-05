@@ -12,7 +12,20 @@ FastAPI · SQLAlchemy 2 (async) · PostgreSQL · Alembic · Argon2id · JWT.
 | Worker | `GET /api/v1/worker/me`: profile, organisation, department, team, supervisor, assigned sites, authorised zones, permissions |
 | Admin (ORG_ADMIN) | sites, zones, departments, teams, workers (create / update / suspend / reset password / assign sites and zones / revoke sessions), audit log |
 
-Not built yet: shifts, work orders, inspections, defects, files, maps, positioning, sync, safety, notifications. Those arrive in later phases.
+### Phase 5 — shifts, work orders, notifications
+
+| Area | Endpoints |
+|---|---|
+| Shifts (worker) | `GET /shifts/current`, `GET /shifts/history`, `GET /shifts/assignments`, `POST /shifts/events` (CHECK_IN, BREAK_START, BREAK_END, CHECK_OUT) |
+| Work orders (worker) | `GET /work-orders/assigned?group=open\|review\|closed`, `GET /work-orders/{id}`, `POST /work-orders/{id}/actions` |
+| Notifications | `GET /worker/notifications`, `POST /worker/notifications/{id}/read`, `POST /worker/notifications/read-all` |
+| Supervision (SUPERVISOR, ORG_ADMIN) | `/manage/work-orders` (create, list, update/reassign, review: approve / reject / complete / cancel), `/manage/shift-assignments` (plan, cancel), `GET /manage/shifts` (who is checked in) |
+
+Offline rules: the client's event id is the idempotency key (a replay returns `replayed: true`); device
+time is stored as sent next to `server_received_at`; a work-order action based on an old `version` that
+no longer applies returns `409 CONFLICT`. A shift's id is its check-in event id.
+
+Not built yet: inspections, defects, files, maps, positioning, safety. Those arrive in later phases.
 
 ## Setup (Windows, PowerShell)
 
@@ -45,6 +58,7 @@ copy .env.example .env      # then fill in the password and a JWT secret:
 Open `http://localhost:8000/docs`, sign in through `POST /api/v1/auth/login`, copy `access_token`,
 click **Authorize** and paste it. Then use the `/admin/*` endpoints to add sites, zones, departments,
 teams and workers. Creating a worker returns their temporary password once; give it to them in person.
+Supervisors sign in the same way and use `/manage/*` to create work orders and plan shifts.
 
 The interactive docs are disabled when `NAVISYNC_ENVIRONMENT=production`.
 

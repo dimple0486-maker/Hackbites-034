@@ -5,7 +5,11 @@ import { AppText, Button, Card, EmptyState, InfoRow, Screen, StatusPill } from '
 import { serverStatusText } from '@/components/ConnectionPill';
 import type { SyncStatus } from '@/database/repositories';
 import { useLocalStatus } from '@/hooks/useLocalStatus';
+import { useRecentRecords } from '@/hooks/useOperations';
+import { SHIFT_EVENT_LABELS } from '@/domain/shifts';
+import { ACTION_LABELS, type WorkerAction } from '@/domain/workOrders';
 import { checkServer, networkLabel, useConnectivity } from '@/services/connectivity';
+import { syncNow, useSyncState } from '@/services/synchronization/syncEngine';
 import { colors } from '@/theme';
 import { formatDateTime, formatRelative } from '@/utils/format';
 
@@ -22,6 +26,8 @@ export default function SyncCentreScreen() {
   const conn = useConnectivity();
   const local = useLocalStatus();
   const [checking, setChecking] = useState(false);
+  const recent = useRecentRecords(30);
+  const sync = useSyncState();
   const server = serverStatusText(conn.server);
   const total = local.counts ? Object.values(local.counts).reduce((a, b) => a + b, 0) : 0;
 
@@ -47,6 +53,18 @@ export default function SyncCentreScreen() {
           last
         />
         <Button label="Check connection now" variant="secondary" onPress={() => void check()} loading={checking} />
+        <Button
+          label="Sync now"
+          onPress={() => void checkServer().then(() => syncNow())}
+          loading={sync.running}
+          disabled={!local.unsynced}
+        />
+        {sync.lastRunAt ? (
+          <AppText variant="caption" muted>
+            Last attempt {formatRelative(sync.lastRunAt)}
+            {sync.lastProblem ? `: ${sync.lastProblem}` : '.'}
+          </AppText>
+        ) : null}
       </Card>
 
       <Card title="Records on this device">
@@ -70,6 +88,43 @@ export default function SyncCentreScreen() {
           ))
         )}
       </Card>
+
+      {recent.data && recent.data.length > 0 ? (
+        <Card title="Latest records">
+          {recent.data.map((r, i) => {
+            const row = ROWS.find((x) => x.status === r.sync_status);
+            return (
+              <InfoRow
+                key={r.id}
+                label={recordLabel(r.event_type, r.payload)}
+                value={row?.label ?? r.sync_status}
+                detail={[
+                  `Recorded ${formatDateTime(r.device_recorded_at)}`,
+                  r.server_acknowledged_at ? `confirmed ${formatDateTime(r.server_acknowledged_at)}` : null,
+                  r.retry_count > 0 && r.sync_status !== 'SYNCED' ? `${r.retry_count} upload attempts` : null,
+                  r.error_details && r.sync_status !== 'SYNCED' ? r.error_details : null,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+                last={i === recent.data.length - 1}
+              />
+            );
+          })}
+        </Card>
+      ) : null}
     </Screen>
   );
+}
+
+function recordLabel(eventType: string, payload: string): string {
+  if (eventType.startsWith('SHIFT_')) return `Shift ${SHIFT_EVENT_LABELS[eventType]?.toLowerCase() ?? eventType}`;
+  if (eventType.startsWith('WORK_ORDER_')) {
+    try {
+      const a = (JSON.parse(payload) as { action: WorkerAction }).action;
+      return `Work order: ${ACTION_LABELS[a]?.toLowerCase() ?? a}`;
+    } catch {
+      return 'Work order update';
+    }
+  }
+  return eventType;
 }

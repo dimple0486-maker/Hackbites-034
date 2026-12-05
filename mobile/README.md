@@ -15,9 +15,30 @@ Zustand · React Hook Form + Zod · expo-sqlite · expo-secure-store.
 - Home: the worker's real assignment (site, department, team, supervisor) and real device status
   (network, server reachability, offline storage, records waiting to sync, last sync, app version).
 - Profile, Settings, Sync centre.
-- Local SQLite database with the offline event queue (outbox) table, ready for later modules.
+- Local SQLite database with the offline event queue (outbox).
 
-**Not built yet, and stated as such in the app:** shifts, work orders, maps/navigation, reporting,
+## Phase 5 — shifts, work orders, notifications
+
+- **Shift:** check in at an assigned site (or against a planned shift, from an hour before it starts),
+  start/end break, check out (with confirmation), shift history. No location is recorded: the record
+  says `position.source = NONE` rather than carrying a guess.
+- **Work orders:** To do / In review / Closed lists sorted by the server (priority, due date); detail
+  with safety instructions, supervisor feedback and history. Actions: acknowledge, start (requires
+  confirming the safety instructions when there are any), hold (reason required), resume, add note,
+  submit for review. Review decisions stay with supervisors on the server.
+- **Notifications:** bell with unread count in the header, list, mark read / mark all read. Checked
+  every 60 s while the app is open; no push notifications yet (deferred, decision D6).
+- **Offline-first:** every shift event and work-order action is written to the outbox first, with a
+  client UUID (the server's idempotency key) and the device time, then uploaded in order by
+  `src/services/synchronization/syncEngine.ts` when the server is reachable (on reconnect, on sign-in,
+  after each action, or with **Sync now** in the Sync centre). Until the server confirms, the UI says
+  "saved on this device, not yet confirmed". Refused records stay on the device as *Failed* with the
+  server's reason; records that clash with a supervisor's change become *Needs review*. Nothing is
+  silently dropped or overwritten.
+- **Offline reading:** the last server answers are saved in SQLite (`api_cache`) and shown with their
+  age when the server cannot be reached. Data never downloaded is reported as such, never invented.
+
+**Not built yet, and stated as such in the app:** maps/navigation, inspections/defect reporting,
 safety/SOS. The Safety tab says plainly that SOS is not available. Nothing shows sample data.
 
 ## Prerequisites

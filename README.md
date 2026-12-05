@@ -4,8 +4,8 @@ Offline-first industrial worker operations, navigation and infrastructure platfo
 
 | Folder | Contents | Status |
 |---|---|---|
-| `backend/` | Shared FastAPI + PostgreSQL API | Phase 2 foundation done (auth, workers, sites, admin, audit) |
-| `mobile/` | Expo / React Native worker app (Android first) | Next |
+| `backend/` | Shared FastAPI + PostgreSQL API | Foundation + Phase 5 (shifts, work orders, notifications) |
+| `mobile/` | Expo / React Native worker app (Android first) | Foundation + Phase 5 (offline shifts and work orders) |
 | `docs/` | Architecture and integration plan | Approved 2026-12-05 |
 
 The admin portal is deferred; administrators use the backend's `/docs` page and CLI meanwhile.

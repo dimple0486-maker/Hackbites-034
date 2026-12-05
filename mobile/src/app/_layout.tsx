@@ -12,6 +12,7 @@ import { AppText, Banner } from '@/components';
 import { apiConfig } from '@/config/env';
 import { restoreSession } from '@/services/auth/session';
 import { startConnectivityMonitor } from '@/services/connectivity';
+import { startSyncTriggers } from '@/services/synchronization/syncEngine';
 import { useSession } from '@/store/session';
 import { colors, space } from '@/theme';
 
@@ -24,11 +25,13 @@ export default function RootLayout() {
   useEffect(() => {
     if (!apiConfig.ok) return;
     const unbindQuery = bindQueryClientToDevice();
+    const stopSync = startSyncTriggers(); // before the monitor, so the first reachable check triggers a sync
     const stopMonitor = startConnectivityMonitor();
     restoreSession().catch(() => useSession.getState().setSignedOut('STORAGE_ERROR'));
     return () => {
       unbindQuery();
       stopMonitor();
+      stopSync();
     };
   }, []);
 

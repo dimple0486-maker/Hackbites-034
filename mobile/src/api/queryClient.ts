@@ -7,6 +7,9 @@ import { ApiError } from './errors';
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
+      // Always run query functions, even offline: they read the device's saved copies when the
+      // server cannot be reached. The default ('online') would pause them and show nothing.
+      networkMode: 'always',
       staleTime: 60_000,
       gcTime: 24 * 60 * 60_000,
       // Do not hammer an unreachable server; connectivity changes trigger refetches instead.

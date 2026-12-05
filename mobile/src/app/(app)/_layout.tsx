@@ -19,6 +19,9 @@ export default function SignedInLayout() {
       <Stack.Screen name="change-password" options={{ title: 'Change password' }} />
       <Stack.Screen name="devices" options={{ title: 'Signed-in devices' }} />
       <Stack.Screen name="sync" options={{ title: 'Sync centre' }} />
+      <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
+      <Stack.Screen name="work-order/[id]" options={{ title: 'Work order' }} />
+      <Stack.Screen name="shifts/history" options={{ title: 'Shift history' }} />
     </Stack>
   );
 }

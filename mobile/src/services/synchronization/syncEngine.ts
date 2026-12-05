@@ -1,0 +1,150 @@
+/**
+ * Uploads the outbox to the server, oldest first.
+ *
+ *  - Every record carries its own UUID, which the server uses as an idempotency key: sending the
+ *    same record twice (for example after a timeout where the server did receive it) is harmless.
+ *  - A record is marked SYNCED only after the server has confirmed it.
+ *  - If the server cannot be reached, the run stops so later records never overtake earlier ones.
+ *  - A record the server refuses is kept, marked FAILED with the server's own explanation.
+ *  - A record that clashes with a change made on the server meanwhile is marked
+ *    CONFLICT_REQUIRES_REVIEW; it is never silently overwritten or dropped.
+ */
+import { create } from 'zustand';
+
+import { apiRequest } from '@/api/client';
+import { ApiError, CONNECTIVITY_MESSAGE } from '@/api/errors';
+import { saveConfirmedShift, saveConfirmedWorkOrder } from '@/api/operations';
+import { queryClient } from '@/api/queryClient';
+import type { ShiftEventResult, WorkOrderActionResult } from '@/api/types';
+import { meta, outbox, type OutboxRow } from '@/database/repositories';
+import { useConnectivity } from '@/services/connectivity';
+import { useSession } from '@/store/session';
+
+export type ProblemStatus = 'RETRY_REQUIRED' | 'FAILED' | 'CONFLICT_REQUIRES_REVIEW';
+export type Verdict = { status: ProblemStatus; message: string; stop: boolean };
+
+const CONFLICT_CODES = new Set(['CONFLICT', 'EVENT_ID_CONFLICT']);
+
+/** Decide what happens to a record whose upload failed. Pure, so it can be tested on its own. */
+export function classifyError(e: unknown): Verdict {
+  if (!(e instanceof ApiError)) {
+    return { status: 'RETRY_REQUIRED', message: 'The app hit an unexpected problem while uploading.', stop: true };
+  }
+  if (e.isConnectivity || e.kind === 'config') return { status: 'RETRY_REQUIRED', message: CONNECTIVITY_MESSAGE, stop: true };
+  const status = e.status ?? 0;
+  if (status >= 500 || status === 429) return { status: 'RETRY_REQUIRED', message: e.message, stop: true };
+  // The session ended or needs a password change: nothing can be uploaded until the worker signs in.
+  if (status === 401 || (status === 403 && e.code === 'PASSWORD_CHANGE_REQUIRED')) {
+    return { status: 'RETRY_REQUIRED', message: e.message, stop: true };
+  }
+  if (status === 409 && CONFLICT_CODES.has(e.code)) {
+    return { status: 'CONFLICT_REQUIRES_REVIEW', message: e.message, stop: false };
+  }
+  const fieldText = Object.values(e.fields).flat().join(' ');
+  return { status: 'FAILED', message: fieldText ? `${e.message} ${fieldText}` : e.message, stop: false };
+}
+
+async function send(row: OutboxRow, userId: string): Promise<void> {
+  const body = JSON.parse(row.payload) as Record<string, unknown>;
+  if (row.event_type.startsWith('SHIFT_')) {
+    const res = await apiRequest<ShiftEventResult>('/shifts/events', { method: 'POST', body });
+    await saveConfirmedShift(userId, res.shift);
+    return;
+  }
+  if (row.event_type === 'WORK_ORDER_STARTED' || row.event_type === 'WORK_ORDER_UPDATED') {
+    if (!row.entity_id) throw new ApiError({ kind: 'http', status: 400, code: 'BAD_RECORD', message: 'The record has no work order.' });
+    const res = await apiRequest<WorkOrderActionResult>(
+      `/work-orders/${encodeURIComponent(row.entity_id)}/actions`,
+      { method: 'POST', body },
+    );
+    await saveConfirmedWorkOrder(userId, res.work_order);
+    return;
+  }
+  throw new ApiError({
+    kind: 'http',
+    status: 400,
+    code: 'UNSUPPORTED_RECORD',
+    message: 'This version of the app cannot upload this kind of record.',
+  });
+}
+
+// --- run state, shown in the sync centre --------------------------------------------------------
+
+type SyncState = { running: boolean; lastRunAt: string | null; lastProblem: string | null };
+export const useSyncState = create<SyncState>(() => ({ running: false, lastRunAt: null, lastProblem: null }));
+
+export type SyncResult = { attempted: number; synced: number; stoppedEarly: boolean };
+
+let inFlight: Promise<SyncResult> | null = null;
+
+/** Upload everything waiting. Only one run at a time; extra calls join the running one. */
+export function syncNow(): Promise<SyncResult> {
+  if (!inFlight) {
+    inFlight = run().finally(() => {
+      inFlight = null;
+    });
+  }
+  return inFlight;
+}
+
+async function run(): Promise<SyncResult> {
+  const { status, userId } = useSession.getState();
+  const result: SyncResult = { attempted: 0, synced: 0, stoppedEarly: false };
+  if (status !== 'signedIn' || !userId) return result;
+
+  useSyncState.setState({ running: true });
+  let problem: string | null = null;
+  try {
+    const rows = await outbox.sendable(userId);
+    for (const row of rows) {
+      result.attempted++;
+      await outbox.markUploading(row.id);
+      try {
+        await send(row, userId);
+        await outbox.markSynced(row.id);
+        result.synced++;
+      } catch (e) {
+        const v = classifyError(e);
+        await outbox.markProblem(row.id, v.status, v.message);
+        if (v.status !== 'RETRY_REQUIRED') problem = v.message;
+        if (v.stop) {
+          problem = v.message;
+          result.stoppedEarly = true;
+          break;
+        }
+      }
+    }
+    if (result.attempted > 0 && !result.stoppedEarly) {
+      await meta.set('last_successful_sync_at', new Date().toISOString());
+    }
+  } finally {
+    useSyncState.setState({ running: false, lastRunAt: new Date().toISOString(), lastProblem: problem });
+    await queryClient.invalidateQueries({ queryKey: ['local'] });
+    if (result.synced > 0) {
+      await queryClient.invalidateQueries({ queryKey: ['ops'] });
+    }
+  }
+  return result;
+}
+
+/** Sync whenever the server becomes reachable or the worker signs in. Returns an unsubscribe function. */
+export function startSyncTriggers(): () => void {
+  const offConn = useConnectivity.subscribe((s, prev) => {
+    if (s.server === 'reachable' && prev.server !== 'reachable') void syncNow();
+  });
+  const offSession = useSession.subscribe((s, prev) => {
+    if (s.status === 'signedIn' && (prev.status !== 'signedIn' || s.verifiedOnline !== prev.verifiedOnline)) {
+      void syncNow();
+    }
+  });
+  return () => {
+    offConn();
+    offSession();
+  };
+}
+
+/** For tests only. */
+export function __resetSyncForTests(): void {
+  inFlight = null;
+  useSyncState.setState({ running: false, lastRunAt: null, lastProblem: null });
+}
